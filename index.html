@@ -1,0 +1,724 @@
+<!DOCTYPE html><html lang="ar"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>بيت الأوامر</title><style>
+*{box-sizing:border-box;margin:0}
+:root{--ink:#20214f;--mut:#5a5d8c;--pap:#f3f5ff;--card:#fff;--lin:#d5daf5;--lamp:#ffb52e;--cor:#e2474b;--tea:#0c7f78;--vio:#4b45c6;
+--ui:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Naskh Arabic",Roboto,system-ui,sans-serif;--disp:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;--mono:"Cascadia Mono",Consolas,"Roboto Mono",monospace}
+html,body{height:100%}
+body{font:17px/1.75 var(--ui);color:var(--ink);background:var(--pap);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(380px,33%) minmax(0,1fr);grid-template-areas:"h h" "l s" "l c"}
+header{grid-area:h;display:flex;align-items:center;gap:20px;padding:8px 18px;background:var(--ink);color:#fff}
+header h1{font:700 20px/1.1 var(--disp);white-space:nowrap}
+#lv{display:flex;gap:6px;flex:1;overflow-x:auto;scrollbar-width:none}
+#lv button{flex:1 0 auto;border:0;border-radius:9px;background:#35376f;color:#dfe2ff;padding:6px 12px;text-align:start;line-height:1.2;font-size:14px;position:relative;overflow:hidden}
+#lv button b{display:block;font-family:var(--disp)}
+#lv button i{position:absolute;left:0;bottom:0;height:4px;background:var(--lamp);transition:width .5s}
+#lv button[aria-current=true]{background:#fff;color:var(--ink)}
+#lesson{grid-area:l;overflow-y:auto;padding:16px 22px 40px;border-inline-end:1px solid var(--lin);scroll-behavior:smooth}
+.lsn{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.lsn button{border:1px solid var(--lin);background:var(--card);border-radius:8px;padding:5px 10px;font-size:14px}
+.lsn button[aria-current=true]{background:var(--vio);border-color:var(--vio);color:#fff}
+.lsn .ok::before{content:"✓ ";font-weight:700;color:var(--tea)}.lsn .ok[aria-current=true]::before{color:var(--lamp)}
+#lesson h2{font:700 29px/1.15 var(--disp);margin-bottom:10px;text-wrap:balance}
+#lesson h3{font:700 19px/1.25 var(--disp);margin:26px 0 8px;display:flex;gap:9px;align-items:center}
+#lesson h3 span{flex:none;width:27px;height:27px;border-radius:50%;background:var(--vio);color:#fff;display:grid;place-items:center;font-size:15px}
+#lesson p,#lesson li{margin-bottom:9px;max-width:64ch}#lesson ul,#lesson ol{padding-inline-start:22px}
+code,kbd{font-family:var(--mono);font-size:.9em;background:#e3e7ff;border-radius:5px;padding:1px 6px;overflow-wrap:anywhere}
+kbd{background:#fff;border:1px solid #b6bce6;border-bottom-width:3px;white-space:nowrap}
+.home{background:#fff1d2;border-radius:12px;padding:12px 15px}
+.warn{background:#ffe5e3;border-radius:12px;padding:12px 15px;margin:12px 0}
+.tip{background:#dcf4f0;border-radius:12px;padding:12px 15px;margin:12px 0}
+.home>:last-child,.warn>:last-child,.tip>:last-child{margin-bottom:0!important}
+.btn{border:0;border-radius:10px;background:var(--vio);color:#fff;padding:9px 16px;font-weight:600;margin:4px 6px 4px 0}
+.btn:hover{background:#3a35a8}.btn.s{background:#e3e7ff;color:var(--ink)}.btn.s:hover{background:#d0d6fb}
+.btn:disabled{opacity:.45;cursor:default}
+pre{font:13px/1.45 var(--mono);background:#16173a;color:#e8eaff;border-radius:10px;padding:12px;overflow-x:auto;margin:8px 0}
+pre u{text-decoration:none;color:var(--lamp)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.ba>div{background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:10px;min-width:0}
+.ba b.k{font:700 14px var(--disp);color:var(--mut)}
+.tree,.tree ul{list-style:none;padding:0!important;margin:0}
+.tree ul{margin-left:9px;border-left:2px solid #b9bfe9;padding-left:11px!important}
+.tree li{margin:0!important;font-size:14px;position:relative}
+.tree ul>li::before{content:"";position:absolute;left:-11px;top:14px;width:8px;border-top:2px solid #b9bfe9}
+.tree .r{display:inline-flex;align-items:center;gap:5px;border:0;background:none;padding:2px 6px;border-radius:7px;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.tree .r svg{width:17px;height:17px;flex:none}
+.tree .cur{background:var(--lamp);color:#2a1c00;font-weight:700}
+.tree .new{background:#bff0dc}.tree .old{background:#ffd3d0;text-decoration:line-through}
+.steps{list-style:none;padding:0!important}
+.steps li{background:var(--card);border:1px solid var(--lin);border-radius:10px;padding:9px 38px 9px 12px;position:relative;margin-bottom:7px!important}
+.steps li::before{content:"";position:absolute;right:12px;top:13px;width:15px;height:15px;border:2px solid #9aa0d2;border-radius:50%}
+.steps li.on{border:2px solid var(--vio)}
+.steps li.ok::before{content:"✓";background:var(--tea);border-color:var(--tea);color:#fff;font:700 12px/15px var(--ui);text-align:center}
+.steps .x{margin-top:6px}
+.win{background:#dcf4f0;border-radius:12px;padding:12px 15px;font-weight:600;margin:8px 0;animation:pop .5s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.qz{background:var(--card);border:1px solid var(--lin);border-radius:14px;padding:15px}
+.qz .o{display:block;width:100%;text-align:left;border:1px solid #b9bfe9;background:#f8f9ff;border-radius:10px;padding:9px 13px;margin:7px 0;overflow-wrap:anywhere}
+.qz .o:hover:not(:disabled){background:#e9ecff}.qz .o.g{background:#bff0dc;border-color:var(--tea);font-weight:600}.qz .o.b{background:#ffd3d0;border-color:var(--cor)}
+.qz small{color:var(--mut)}
+.nav{display:flex;justify-content:space-between;margin-top:30px;border-top:1px solid var(--lin);padding-top:14px}
+.xp{border:1px solid #b9bfe9;border-radius:12px;overflow:hidden;background:#fff;margin:10px 0}
+.xp .bar{display:flex;gap:8px;align-items:center;background:#e3e7ff;padding:7px 10px;font-size:14px}
+.xp .bar button{border:0;background:#fff;border-radius:6px;padding:2px 9px}
+.xp .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;padding:10px;min-height:96px}
+.xp .g button{border:0;background:none;border-radius:8px;padding:8px 4px;font-size:13px;overflow-wrap:anywhere}.xp .g button:hover{background:#e9ecff}
+.xp .g svg{width:36px;height:36px;display:block;margin:0 auto 3px}
+.leg{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;margin:10px 0}
+.leg b{font-family:var(--disp)}.leg svg{width:30px;height:30px}
+.tiles{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0;min-height:42px}
+.tiles button{border:1px solid #b9bfe9;background:#fff;border-radius:9px;padding:7px 12px;font-family:var(--mono);font-size:14px}
+.slot{font:15px var(--mono);background:#16173a;color:#fff;border-radius:10px;padding:11px;min-height:46px;overflow-wrap:anywhere}
+.lab label{display:block;font-weight:600;margin:8px 0 3px}.lab select{width:100%;padding:8px;border:1px solid #b9bfe9;border-radius:9px;background:#fff}
+.anat{font:16px var(--mono);background:#16173a;border-radius:12px;padding:14px;color:#fff;display:flex;flex-wrap:wrap}
+.anat button{border:0;border-bottom:3px solid var(--c);background:none;color:#fff;padding:3px 1px}.anat button[aria-pressed=true]{background:var(--c);color:#111}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px}td,th{text-align:start;padding:7px 8px;border-bottom:1px solid var(--lin);vertical-align:top}
+.ch{background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:12px 15px;margin-bottom:10px}.ch.on{border:2px solid var(--vio)}.ch h4{font:700 17px var(--disp)}.ch.ok h4::after{content:" ✓ réussi";color:var(--tea)}
+/* scène */
+#stage{grid-area:s;position:relative;overflow:hidden;background:linear-gradient(#272a6c,#5a4796 48%,#c56f8c 78%,#f0a57d 84%,#2f5c57 97%);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;min-height:0}
+#stage.drag{cursor:grabbing}
+#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 12% 14%,#fff,#0000),radial-gradient(1.5px 1.5px at 31% 7%,#fff,#0000),radial-gradient(2px 2px at 58% 11%,#fff,#0000),radial-gradient(1.5px 1.5px at 77% 22%,#fff,#0000),radial-gradient(2px 2px at 91% 9%,#fff,#0000),radial-gradient(1.5px 1.5px at 6% 38%,#fff,#0000)}
+#persp{position:absolute;inset:0;perspective:1900px;overflow:hidden}
+#world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform-origin:0 0;transition:transform .95s cubic-bezier(.4,0,.2,1)}
+#world.nt{transition:none}
+.room,.fnd{position:absolute;transform-style:preserve-3d;transition:left .7s,top .7s,width .7s,height .7s}
+.room{--w:36%;--s:34%;cursor:pointer}
+.room.anc{--w:48%}.room.lit{--w:78%;--s:62%}
+.f{position:absolute;display:block;transition:background-color .6s,width .7s}
+.back{inset:0;transform:translateZ(-65px);background-color:hsl(var(--h) var(--s) var(--w));background-image:repeating-linear-gradient(90deg,#ffffff12 0 9px,#0000 9px 24px)}
+.room.lit .back{background-image:radial-gradient(circle 190px at 70px 26px,#fff6cfee,#fff0),repeating-linear-gradient(90deg,#ffffff30 0 9px,#0000 9px 24px)}
+.side{width:130px;height:100%;top:0;background-color:hsl(var(--h) var(--s) calc(var(--w) - 9%))}
+.side.a{left:-65px;transform:rotateY(90deg)}.side.b{right:-65px;transform:rotateY(90deg)}
+.floor{left:0;width:100%;height:130px;top:calc(100% - 65px);transform:rotateX(90deg);background-color:hsl(28 40% calc(var(--w) - 8%));background-image:repeating-linear-gradient(90deg,#0002 0 2px,#0000 2px 34px)}
+.slab{left:0;width:100%;height:9px;bottom:-5px;transform:translateZ(65px);background-color:#f6e8d3}
+.vb{width:7px;height:100%;top:0;transform:translateZ(65px);background:#f6e8d3}.vb.a{left:-3px}.vb.b{right:-3px}
+.plq{position:absolute;left:50%;top:9px;transform:translateX(-50%) translateZ(68px);background:#fffaf0;color:#2a2350;border-radius:7px;padding:2px 9px;font:700 calc(19px*var(--k,1))/1.12 var(--disp);text-align:center;font-style:normal;max-width:92%;width:max-content}
+.plq small{display:block;font-size:.66em;font-weight:400}
+.lamp{position:absolute;left:62px;top:0;width:16px;height:32px;transform:translateZ(-10px);pointer-events:none}
+.lamp::before{content:"";position:absolute;left:7px;top:0;width:2px;height:19px;background:#0007}
+.lamp::after{content:"";position:absolute;left:0;top:17px;width:16px;height:13px;border-radius:9px 9px 4px 4px;background:#6d6a86;transition:.5s}
+.lit .lamp::after{background:#ffe680;box-shadow:0 0 26px 12px #ffd54fcc}
+.lad{position:absolute;left:20px;width:28px;top:0;height:100%;transform:translateZ(-24px);border:solid #a8703a;border-width:0 5px;background:repeating-linear-gradient(#0000 0 14px,#c98f52 14px 19px)}
+.trap{position:absolute;left:14px;width:42px;height:46px;top:-24px;transform:translateZ(-20px) rotateX(90deg);background:#241a38;border:3px solid #f3c06b;border-radius:3px}
+.file{position:absolute;bottom:0;width:46px;text-align:center;transform:translateZ(18px);transform-style:preserve-3d;border:0;background:none;padding:0;transition:left .5s}
+.file svg{width:34px;height:38px;display:block;margin:auto}
+.file span{position:absolute;top:calc(-22px - 6px*var(--k,1));left:50%;transform:translateX(-50%) translateZ(50px);font:600 calc(11px*var(--k,1))/1.1 var(--ui);background:#fffaf0ee;color:#2a2350;border-radius:4px;padding:1px 4px;white-space:nowrap}
+.file.up span{top:calc(-22px - 21px*var(--k,1))}
+.room.born{animation:born .9s cubic-bezier(.2,1.5,.4,1)}@keyframes born{from{transform:scale(.05)}}
+.file.born{animation:fb .9s}@keyframes fb{from{transform:translate3d(0,-120px,18px)}60%{transform:translate3d(0,0,18px)}78%{transform:translate3d(0,-14px,18px)}}
+.gone{animation:gone .6s forwards;pointer-events:none}@keyframes gone{to{transform:scale(0) rotate(12deg)}}
+.see .file svg,.see .plq,.seen .plq{animation:see .5s 3}@keyframes see{50%{translate:0 -9px}}
+.ghost .slab,.ghost .vb{background:#5dffd0;box-shadow:0 0 14px #5dffd0}.ghost .plq{background:#5dffd0}
+.file.gdel svg{animation:sh .25s infinite}@keyframes sh{25%{translate:-3px 0}75%{translate:3px 0}}
+.fnd i{position:absolute;display:block;background:#6b5673 repeating-linear-gradient(0deg,#0003 0 2px,#0000 2px 18px)}
+.fnd .p{inset:0;transform:translateZ(65px)}.fnd .q{width:130px;height:100%;left:-65px;transform:rotateY(90deg);background-color:#554360}.fnd .r{width:130px;height:100%;right:-65px;transform:rotateY(90deg);background-color:#554360}
+#roof{position:absolute;top:0;left:0;transform-style:preserve-3d;transition:width .7s}
+#roof .t{position:absolute;left:-16px;right:-16px;height:118px;bottom:0;transform-origin:bottom;background:#b8443f repeating-linear-gradient(0deg,#0003 0 3px,#0000 3px 20px);}
+#roof .t1{transform:translateZ(80px) rotateX(43deg)}#roof .t2{transform:translateZ(-80px) rotateX(-43deg);background-color:#8d302f}
+#roof .g{position:absolute;width:130px;height:74px;bottom:0;background:#f6e8d3;clip-path:polygon(50% 0,100% 100%,0 100%);transform:rotateY(90deg)}
+#roof .g1{left:-65px}#roof .g2{right:-65px}
+#roof em{position:absolute;left:50%;bottom:26px;transform:translateX(-50%) translateZ(75px);background:#fffaf0;color:#2a2350;border-radius:8px;padding:4px 14px;font:700 calc(18px*var(--k,1)) var(--disp);white-space:nowrap}
+#gnd{position:absolute;width:3000px;height:1100px;margin:-550px 0 0 -1500px;transform:rotateX(90deg);border-radius:50%;background:radial-gradient(closest-side,#2f5c57 60%,#2f5c5700)}
+#me{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none}
+#me svg{position:absolute;width:52px;height:80px;left:-26px;top:-79px;transform:rotateY(calc(var(--ry,0)*-1deg))}
+#me.go svg{animation:bob .28s infinite alternate}@keyframes bob{to{translate:0 -6px}}
+#addr{position:absolute;left:12px;top:10px;right:120px;display:flex;flex-wrap:wrap;gap:4px;font:600 14px var(--mono);pointer-events:none}
+#addr span{background:#fffaf0;border-radius:7px;padding:3px 9px}#addr span:last-child{background:var(--lamp)}
+#tools{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+#tools button{border:0;border-radius:9px;background:#fffaf0;padding:6px 11px;font-size:14px;font-weight:600}
+#tools button[aria-pressed=true]{background:var(--lamp)}#tools div{display:flex;gap:6px}
+#info{position:absolute;left:12px;bottom:12px;max-width:min(330px,calc(100% - 24px));background:#fffaf0;border-radius:12px;padding:11px 14px 11px 36px;font-size:14px;line-height:1.4;cursor:auto;overflow-wrap:anywhere}
+#info .cl{position:absolute;left:5px;top:4px;border:0;background:none;font-size:20px;width:30px;height:30px}
+#info b{font-family:var(--disp);font-size:16px}
+#tview{position:absolute;inset:0;background:#eef0ff;overflow:auto;padding:52px 20px 20px;touch-action:auto;cursor:auto}
+#tview .tree li{font-size:15.5px}
+/* console */
+#con{grid-area:c;height:min(40vh,360px);background:#272822;color:#f8f8f2;display:flex;flex-direction:column;min-height:0}
+#mis{background:var(--vio);color:#fff;padding:7px 14px;font-size:14.5px;display:flex;gap:10px;align-items:center;line-height:1.35}
+#mis span{flex:1}#mis code{background:#ffffff2e}
+#mis button{border:0;border-radius:7px;background:#ffffff30;color:#fff;padding:3px 10px;flex:none}
+#coach{background:#fff1d2;color:#33260a;padding:8px 14px;font-size:14.5px;line-height:1.42;max-height:118px;overflow:auto;flex:none}
+#coach .d{display:flex;flex-wrap:wrap;gap:3px 9px;font-size:13px;margin-top:3px}#coach .d i{font-style:normal;color:#7a5a10}
+#coach code{background:#fff}
+#scr{flex:0 1 auto;overflow-y:auto;padding:9px 14px 0;font:14px/1.42 var(--mono);min-height:0;cursor:text}
+#scr div{white-space:pre-wrap;overflow-wrap:anywhere;min-height:1.42em}#scr .e{color:#ffaaa5}#scr .i{color:#9fe8d6}
+#cf{flex:none;display:flex;align-items:baseline;gap:0}#pr{color:#b9baa8;white-space:pre}#pt{color:#a6e22e;overflow-wrap:anywhere;flex:none}#scr .pt{color:#a6e22e;margin-top:8px}
+.ttl{display:flex;align-items:center;gap:8px;background:#1b1c18;color:#cfcfc2;font:13px var(--mono);padding:4px 14px;flex:none}.ttl b{color:#a6e22e}
+#in{flex:1;min-width:110px;border:0;background:none;color:#fff;font:inherit;outline:none;padding:0 0 0 1px;caret-color:var(--lamp)}
+#pv{margin-top:auto;font-size:14px;padding:5px 14px;background:#3a3b32;color:#d6f7a0;min-height:31px;line-height:1.4;flex:none}
+#keys{display:flex;gap:6px;overflow-x:auto;padding:7px 12px;background:#1b1c18;flex:none;scrollbar-width:thin}
+#keys button{flex:none;border:0;border-radius:7px;background:#4b4c41;color:#fff;font:13.5px var(--mono);padding:6px 11px}
+#keys .k{background:#fffaf0;color:var(--ink)}
+#tabs{display:none}
+[hidden]{display:none!important}
+@media(max-width:860px){
+#app{grid-template:auto 36dvh minmax(0,1fr) auto/minmax(0,1fr);grid-template-areas:"h" "s" "l" "t"}
+header{padding:6px 10px}header h1{display:none}#lv button{padding:5px 10px;font-size:12.5px}
+#con{grid-area:l;height:auto}#lesson{border:0;padding:14px 16px 30px}
+body[data-tab=l] #con,body[data-tab=c] #lesson{display:none}
+#tabs{grid-area:t;display:grid;grid-template-columns:1fr 1fr;background:var(--ink)}
+#tabs button{border:0;background:none;color:#cfd3ff;padding:11px;font:700 16px var(--disp)}#tabs button[aria-current=true]{background:var(--lamp);color:#2a1c00}
+#in{font-size:16px}#coach{max-height:134px}#addr{font-size:12px;right:112px}#tools button{padding:5px 9px;font-size:13px}#info{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+body.nocon #con,body.nocon #tabs{display:none!important}
+.pg{display:flex;gap:5px;margin:0 0 14px}.pg i{flex:1;height:6px;border-radius:3px;background:#d5daf5}.pg i.on{background:var(--vio)}
+#lesson h2+*{margin-top:0}
+.big{font-size:18px}
+dfn{font-style:normal;font-weight:700;color:var(--vio)}
+.parts{display:grid;gap:8px;margin:12px 0}.parts>div{display:grid;grid-template-columns:minmax(76px,auto) 1fr;gap:12px;align-items:center;background:#fff;border:1px solid var(--lin);border-radius:10px;padding:9px 12px}
+.parts code{font-size:16px;background:#16173a;color:var(--lamp);padding:5px 9px;text-align:center;white-space:pre-wrap}
+.nav .btn{font-size:17px;padding:11px 20px}
+.mob{display:none}@media(max-width:860px){.mob{display:inline-block}}
+.lex{margin-top:18px;border-top:1px solid var(--lin);padding-top:10px}.lex summary{cursor:pointer;font-weight:600;color:var(--mut)}.lex p{font-size:15px;margin-top:7px}
+
+code,kbd,pre,.cmd{direction:ltr;unicode-bidi:isolate;text-align:left}
+#mis{font-size:16px}#mis code{font-size:15px;padding:3px 8px}#mis .go{background:var(--lamp);color:#2a1c00;font-weight:700;padding:6px 18px}
+#coach{font-size:15.5px;line-height:1.65;max-height:150px}
+.cmd{display:block;font:700 19px var(--mono);background:#272822;color:#e6db74;border-radius:10px;padding:10px 14px;margin:8px 0;white-space:pre-wrap}.cmd::before{content:"λ ";color:#b9baa8;font-weight:400}
+.how{display:grid;gap:7px}.how button{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;border:1px solid var(--lin);background:#fff;border-radius:10px;padding:9px 12px;text-align:start}.how button:hover{background:#e9ecff}.how code{font-size:15px;background:#272822;color:#e6db74;padding:4px 9px}
+.real label{display:grid;grid-template-columns:22px 1fr;gap:10px;background:#fff;border:1px solid var(--lin);border-radius:10px;padding:9px 12px;margin-bottom:8px;cursor:pointer}.real input{width:20px;height:20px;margin-top:5px}
+@media(max-width:860px){#coach{max-height:128px}}
+
+#coach .gd{background:#fff;border-inline-start:5px solid var(--vio);border-radius:8px;padding:7px 11px;margin-top:6px}
+#info .act:empty{display:none}#info .act{margin-top:7px}#info .act button{border:0;border-radius:8px;background:var(--vio);color:#fff;padding:5px 11px;font-size:14px;margin:3px 0 3px 6px}
+#info input{border:1px solid #b9bfe9;border-radius:8px;padding:5px 8px;width:130px;font:15px var(--mono)}
+#info{z-index:3}
+
+#mis code,.steps code,#coach code{display:inline-block;max-width:100%}
+#con{height:min(50vh,430px)}#coach{max-height:122px}#scr{min-height:0}
+@media(max-width:860px){#con{height:auto}#coach{max-height:128px}#tools{top:auto;bottom:7px;left:7px;right:7px;flex-direction:row;justify-content:center;gap:5px}#tools button{font-size:12.5px;padding:3px 9px}#addr{right:10px}#info{bottom:44px}}
+
+/* ملاحظات */
+#lesson{position:relative}.al{position:absolute;left:0;top:0;width:100%;pointer-events:none;z-index:2;overflow:hidden;direction:ltr}#stage .al,#con .al{height:100%}#con{position:relative}
+.al svg{position:absolute;inset:0;width:100%;height:100%}
+.al path{fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}.al path.h{stroke-width:20;opacity:.38}
+body[data-at=p] .al,body[data-at=h] .al,body[data-at=e] .al{pointer-events:auto}
+body[data-at=p] .al,body[data-at=h] .al{cursor:crosshair;touch-action:none}body[data-at=e] .al{cursor:cell;touch-action:none}body[data-at=e] .al path{pointer-events:stroke}
+body.ann-off .al,#stage:has(#tview:not([hidden])) .al{display:none}
+#tools,#addr{z-index:3}
+#ab{flex:none;border:0;border-radius:9px;background:var(--lamp);color:#2a1c00;font-weight:700;padding:8px 13px;font-size:15px}#ab[aria-pressed=true]{background:#fff}
+#abar{position:fixed;z-index:20;top:62px;left:50%;transform:translateX(-50%);background:#20214f;color:#fff;border-radius:14px;padding:8px;box-shadow:0 8px 26px #0007;max-width:calc(100vw - 12px);width:max-content}
+#abar>div{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;align-items:center}#abar>div+div{margin-top:6px}
+#abar button{border:0;border-radius:9px;background:#3a3d78;color:#fff;padding:5px 11px;font-size:14px}#abar i{font-style:normal;margin-inline-end:5px}
+#abar [data-tool][aria-pressed=true]{background:var(--lamp);color:#2a1c00;font-weight:700}
+#abar .col{width:30px;height:30px;padding:0;border-radius:50%;background:var(--c);border:3px solid #20214f}#abar .col[aria-pressed=true]{border-color:#fff}
+
+@media(max-width:860px){#lv{gap:4px}#lv button{flex:0 0 auto}#ab{padding:7px 10px;font-size:13px}header{gap:8px}#abar{top:50px;padding:6px}#abar button{padding:4px 9px;font-size:13px}}
+/* pendant le dessin, la barre remplace l'en-tête : elle ne cache rien */
+#abar:not([hidden]){top:0;left:0;right:0;width:auto;max-width:none;transform:none;border-radius:0;height:var(--hh,56px);display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 10px;box-shadow:none;overflow-x:auto}
+#abar>div,#abar>div:not(#x){flex-wrap:nowrap}#abar>div+div{margin:0}#abar button{flex:none}
+@media(max-width:860px){#abar:not([hidden]){gap:4px;padding:3px 5px;justify-content:safe center}#abar>div{gap:3px!important}#abar button{padding:4px 7px;font-size:12px}#abar [data-tool]{font-size:0}#abar [data-tool]{padding:2px 6px}#abar [data-tool] i{font-size:17px;margin:0}#abar .col{width:25px;height:25px}}
+</style></head><body data-tab="l" dir="rtl">
+<div id="app">
+<header><h1>بيت الأوامر</h1><nav id="lv" aria-label="المراحل"></nav><button id="ab" aria-pressed="false">✏️ ارسم</button></header>
+<main id="lesson" dir="rtl"></main>
+<section id="stage" dir="ltr" aria-label="البيت"><div id="persp"><div id="world"></div></div><div id="tview" hidden></div><div id="addr"></div>
+<div id="tools"><button id="bv" aria-pressed="false">الخريطة</button><button id="bc"></button><button id="rs">↺ من جديد</button><div><button id="zi" aria-label="تكبير">+</button><button id="zo" aria-label="تصغير">−</button></div></div><div id="info" dir="rtl" hidden></div></section>
+<section id="con" aria-label="Console"><div id="mis" hidden></div><div id="coach" role="status"></div><div class="ttl" dir="ltr"><b>λ</b> Cmder</div><div id="scr" dir="ltr"></div><div id="pt" dir="ltr" style="padding:8px 14px 0;font:14px/1.42 var(--mono)"></div>
+<form id="cf" dir="ltr" style="padding:0 14px 8px;font:14px/1.5 var(--mono)" autocomplete="off"><label id="pr" for="in"></label><input id="in" aria-label="اكتب الأمر" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></form><div id="pv"></div><div id="keys" dir="ltr"></div></section>
+<div id="tabs"><button data-b="l">الشرح</button><button data-b="c">Console</button></div>
+</div>
+<script>
+/* ===== 1. LE FAUX ORDINATEUR : dossiers, fichiers et commandes ===== */
+const R=String.raw, BS='\\';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const cd_=s=>'<code>'+esc(s)+'</code>', iso=s=>'\u2066'+s+'\u2069', fl=k=>k===1?'طابقًا واحدًا':k===2?'طابقين':k+' طوابق';
+const FR={Users:'Utilisateurs',Desktop:'Bureau',Downloads:'Téléchargements',Pictures:'Images','Program Files':'Programmes'};
+const EN={utilisateurs:'Users',bureau:'Desktop','téléchargements':'Downloads',telechargements:'Downloads',images:'Pictures',photos:'Pictures',programmes:'Program Files'};
+const d=(n,...c)=>({n,d:true,c,m:'14/10/2026  09:12'}), f=(n,t,s)=>({n,t,s:s||t.length+2,m:'02/11/2026  18:40'});
+const freshFS=()=>d('C:',
+ d('Program Files'),
+ d('Users',d('Moi',
+  d('Desktop',f('courses.txt','Pain, lait, pommes')),
+  d('Documents',d('Cours',f('histoire.txt','La Révolution commence en 1789.'),f('maths.txt','Un triangle a trois côtés.')),
+    d('Factures',f('electricite.txt','Facture : 48 euros')),f('budget.txt','Loyer, courses, transport'),f('lettre.txt','Chère Lina, je t’écris depuis mon ordinateur.')),
+  d('Downloads'),
+  d('Pictures',d('Vacances',f('montagne.jpg','',482113),f('plage.jpg','',391220)),f('chat.jpg','',210554)))),
+ d('Windows',f('explorer.exe','',5120344)));
+const HOME=['Users','Moi'];
+const newS=(cwd=HOME)=>({fs:freshFS(),cwd:[...cwd],ask:null});
+const clone=S=>JSON.parse(JSON.stringify(S));
+const full=p=>'C:'+BS+p.join(BS);
+const eq=(a,b)=>a.toLowerCase()===b.toLowerCase();
+const kid=(n,name)=>n.d&&n.c.find(x=>eq(x.n,name));
+const at=(S,p)=>p.reduce((n,x)=>n&&kid(n,x),S.fs);
+const P=s=>s.replace(/^C:\\?/i,'').split(BS).filter(Boolean);
+const has=(S,s)=>!!at(S,P(s));
+const isIn=(S,s)=>eq(full(S.cwd),full(P(s)));
+const sort=n=>n.c.sort((a,b)=>(b.d?1:0)-(a.d?1:0)||a.n.localeCompare(b.n,'fr'));
+const now=()=>{const t=new Date(),z=n=>String(n).padStart(2,'0');return `${z(t.getDate())}/${z(t.getMonth()+1)}/${t.getFullYear()}  ${z(t.getHours())}:${z(t.getMinutes())}`};
+const nm=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' ');
+function walk(S,str){
+  let s=str.replace(/\//g,BS).trim(),parts,abs=false;
+  if(/^[a-z]:/i.test(s)){if(!/^c/i.test(s))return{drive:true,rest:[s],path:[]};s=s.slice(2);abs=s[0]===BS||!s;parts=abs?[]:[...S.cwd]}
+  else if(s[0]===BS){parts=[];abs=true}else parts=[...S.cwd];
+  for(const c of s.split(BS)){if(!c||c==='.')continue;if(/^\.\.+$/.test(c))parts.pop();else parts.push(c.replace(/[. ]+$/,'')||c)}
+  let n=S.fs,path=[];
+  for(let i=0;i<parts.length;i++){const k=kid(n,parts[i]);if(!k)return{node:null,path,rest:parts.slice(i),abs};n=k;path.push(k.n)}
+  return{node:n,path,rest:[],abs};
+}
+const toks=s=>(s.match(/(?:"[^"]*"?|[^\s"])+/g)||[]).map(x=>x.replace(/"/g,''));
+function findDirs(n,name,path=[],o=[]){for(const c of n.c||[])if(c.d){if(eq(c.n,name))o.push([...path,c.n]);findDirs(c,name,[...path,c.n],o)}return o}
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=i-1;m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const near=(w,list)=>list.map(x=>[lev(w.toLowerCase(),x.toLowerCase()),x]).filter(x=>x[0]<=Math.max(1,Math.floor(w.length/3))).sort((a,b)=>a[0]-b[0])[0]?.[1];
+const E={nf:'Le chemin d’accès spécifié est introuvable.',ff:'Le fichier spécifié est introuvable.',ad:'Accès refusé.',nv:'Nom de répertoire non valide.',sx:'La syntaxe du nom de fichier, de répertoire ou de volume est incorrecte.',cs:'La syntaxe de la commande est incorrecte.'};
+const bad=/[<>:"|?*]/, safe=p=>p.length>=2&&eq(p[0],'Users')&&eq(p[1],'Moi');
+const here=S=>S.cwd.length?S.cwd[S.cwd.length-1]:'C:'+BS;
+const count=n=>`${iso('dossiers : '+n.c.filter(x=>x.d).length)} ، ${iso('fichiers : '+n.c.filter(x=>!x.d).length)}`;
+const NOACC='هذا المكان خاص بنظام Windows، ولا يمكنك تغييره. تدرّب داخل <code>C:\\Users\\Moi</code>، فهو مكانك أنت.';
+const wild=(p)=>new RegExp('^'+p.replace(/[.+^${}()|[\]\\]/g,'\\$&').replace(/\*/g,'.*').replace(/\?/g,'.')+'$','i');
+const splitW=a=>{const s=a.replace(/\//g,BS),i=s.lastIndexOf(BS);return[i<0?'':s.slice(0,i+1),s.slice(i+1)]};
+const CMDS=['cd','dir','mkdir','md','rmdir','rd','del','erase','echo','type','cls','tree','help'];
+
+/* Exécute une ligne. Renvoie : out (texte affiché), err, coach (explication), pv (aperçu), ev (évènement), ba (avant/après), hl (à surligner) */
+function exec(S,line){
+  const r={out:[],ev:{},coach:'',pv:''}; line=line.trim();
+  const fail=(msg,coach,pv)=>{r.err=true;r.out.push(...[].concat(msg));r.coach=coach;r.pv=pv||'سيظهر خطأ. لا مشكلة، اضغط Entrée وسأشرح لك السبب.';return r};
+  if(S.ask){const a=S.ask;
+    if(/^o/i.test(line)){S.ask=null;const p=at(S,a.path.slice(0,-1)),n=at(S,a.path);
+      if(a.k==='rd'){p.c=p.c.filter(x=>x!==n);r.ev={c:'rmdir',s:true,ok:true};r.pv='سيُحذف الـ dossier وكل ما فيه.';r.coach=`حُذف ${cd_(n.n)} وكل ما كان فيه، نهائيًا، دون المرور بالـ Corbeille.`}
+      else{const w=wild(a.pat==='*.*'?'*':a.pat);n.c=n.c.filter(x=>x.d||!w.test(x.n));r.ev={c:'del',ok:true};r.pv='ستُحذف كل هذه الـ fichiers.';r.coach='حُذفت الـ fichiers نهائيًا. أما الـ dossiers فما زالت موجودة، لأن <code>del</code> يحذف الـ fichiers فقط.'}
+      return r}
+    if(/^n/i.test(line)){S.ask=null;r.ev={c:'non'};r.pv='ستلغي الأمر، ولن يُحذف شيء.';r.coach='أجبت بـ Non، فلم يُحذف شيء.';return r}
+    r.out.push(a.q);r.pv='ينتظر جوابك: O تعني نعم، وN تعني لا.';r.coach='ينتظر جوابك. اكتب <code>O</code> (الحرف، أي Oui = نعم) أو <code>N</code> (أي Non = لا).';return r}
+  if(!line)return r;
+  const m=line.match(/^(cd|chdir|dir|md|mkdir|rd|rmdir|echo)(?=[.\\\/\s"]|$)([^]*)$/i)||line.match(/^(\S+)([^]*)$/);
+  let c=m[1].toLowerCase(),raw=m[2],arg=raw.trim();
+  c={chdir:'cd',md:'mkdir',rd:'rmdir',erase:'del'}[c]||c;
+  const a=toks(arg),sw=a.filter(x=>/^\/[a-z?]/i.test(x)&&x.length<=3).map(x=>x.toLowerCase()),ar=a.filter(x=>!(/^\/[a-z?]/i.test(x)&&x.length<=3));
+  r.ev={c,arg};
+  if(c==='cd'){
+    let t=arg.replace(/^\/d(\s+|$)/i,'').replace(/"/g,'').trim();
+    if(!t){r.out.push(full(S.cwd),'');r.ev.ok=true;r.pv='ستبقى في مكانك، وسيظهر لك عنوان الغرفة التي أنت فيها.';r.coach=`<code>cd</code> وحده يجيب عن السؤال: أين أنا؟ أنت الآن في ${cd_(full(S.cwd))}.`;r.ba=['أنت هنا','لم تتحرّك'];return r}
+    const w=walk(S,t),old=[...S.cwd];r.ev.abs=w.abs;
+    if(w.drive)return fail('Le lecteur spécifié est introuvable.','الحرف مع النقطتين يعني قرصًا (disque). في هذا البيت يوجد القرص <code>C:</code> فقط.');
+    if(!w.node){const x=w.rest[0],en=EN[x.toLowerCase()],par=at(S,w.path),names=par.d?par.c.filter(k=>k.d).map(k=>k.n):[],nr=near(x,names),el=findDirs(S.fs,x)[0];
+      return fail(E.nf,en?`انتبه: Windows يعرض لك الاسم « ${esc(x)} »، لكن الاسم الحقيقي لهذا الـ dossier هو ${cd_(en)}. جرّب به.`
+        :nr?`لا يوجد هنا ${cd_(x)}، لكن يوجد ${cd_(nr)}. ربما أخطأت في حرف؟`
+        :el?`${cd_(x)} موجود، لكن ليس تحتك مباشرة. هو هنا: ${cd_(full(el))}. الاسم وحده يعمل فقط مع غرفة تحتك مباشرة.`
+        :`لا يوجد dossier اسمه ${cd_(x)} داخل ${cd_(w.path.length?w.path[w.path.length-1]:'C:'+BS)}. اكتب <code>dir</code> لترى الأسماء الموجودة.`)}
+    if(!w.node.d)return fail(E.nv,`${cd_(w.node.n)} هو fichier وليس dossier، فلا يمكن الدخول إليه. لقراءته اكتب: ${cd_('type '+w.node.n)}`);
+    S.cwd=w.path;r.ev.ok=true;r.hl={k:'go',p:w.path};r.ba=[full(old),full(w.path)];
+    const n=here(S),up=w.path.length<old.length&&w.path.every((x,i)=>x===old[i]),dn=w.path.length>old.length&&old.every((x,i)=>x===w.path[i]),k=Math.abs(w.path.length-old.length);
+    if(full(old)===full(w.path)){r.pv='أنت هنا أصلًا، ولن يتغيّر شيء.';r.coach='كنت في هذه الغرفة أصلًا، فلم يتغيّر شيء.'}
+    else if(up){r.pv=`ستصعد ${fl(k)} إلى ${iso(n)}.`;r.coach=`صعدت ${fl(k)}. أنت الآن في ${cd_(n)}، والضوء انتقل معك.`}
+    else if(dn){r.pv=`ستنزل ${fl(k)} إلى ${iso(n)}.`;r.coach=`نزلت إلى ${cd_(n)}. انظر إلى العنوان فوق <code>λ</code>: لقد تغيّر. أوامرك القادمة ستبدأ من هذه الغرفة.`}
+    else{r.pv=`ستنتقل عبر البيت إلى ${iso(n)}.`;r.coach=`انتقلت بأمر واحد. أنت الآن في ${cd_(full(w.path))}.`}
+    return r}
+  if(c==='dir'){
+    let t=ar.join(' '),node,path,items=null;
+    if(/[*?]/.test(t)){const[a1,b1]=splitW(t),w=walk(S,a1||'.');node=w.node;path=w.path;if(node&&node.d){const x=wild(b1==='*.*'?'*':b1);items=node.c.filter(k=>x.test(k.n))}}
+    else{const w=walk(S,t||'.');node=w.node;path=w.path;if(node&&!node.d){items=[node];path=path.slice(0,-1);node=at(S,path)}
+      if(!node&&!w.drive){const el=findDirs(S.fs,w.rest[0])[0];return fail([' Répertoire de '+full(w.path),'','Fichier introuvable'],`لا يوجد شيء اسمه ${cd_(w.rest[0])} في هذا المكان.`+(el?` هو موجود هنا: ${cd_(full(el))}`:EN[w.rest[0].toLowerCase()]?` اسمه الحقيقي هو ${cd_(EN[w.rest[0].toLowerCase()])}.`:''))}}
+    if(!node)return fail(E.nf,'هذا الـ chemin غير موجود. راجع كل اسم فيه.');
+    sort(node);const L=items||node.c;
+    r.ev.ok=true;r.ev.p=path;r.hl={k:'see',p:path};
+    if(items&&!items.length)return fail([' Répertoire de '+full(path),'','Fichier introuvable'],'لا يوجد اسم مطابق.');
+    if(sw.includes('/b'))L.forEach(k=>r.out.push(k.n));
+    else{r.out.push(' Le volume dans le lecteur C n’a pas de nom.',' Le numéro de série du volume est 4A1C-77E0','',' Répertoire de '+full(path),'');
+      const dots=path.length&&!items?['.','..']:[];
+      dots.forEach(x=>r.out.push(`14/10/2026  09:12    <DIR>          ${x}`));
+      L.forEach(k=>r.out.push(k.m+(k.d?'    <DIR>          ':nm(k.s).padStart(18)+' ')+k.n));
+      const ff=L.filter(k=>!k.d);r.out.push(String(ff.length).padStart(16)+' fichier(s)'+nm(ff.reduce((s,k)=>s+k.s,0)).padStart(17)+' octets',String(L.length-ff.length+dots.length).padStart(16)+' Rép(s)  118 402 117 632 octets libres')}
+    r.out.push('');
+    const w=path.length===S.cwd.length&&path.every((x,i)=>x===S.cwd[i]);
+    r.pv=w?'سترى ما يوجد حولك، ولن يتغيّر شيء.':`سترى ما بداخل ${iso(path[path.length-1]||'C:'+BS)} وأنت في مكانك.`;
+    r.coach=`${w?'هذا ما يوجد حولك':'هذا ما يوجد هناك، وأنت لم تتحرّك'}: ${count(node)}. السطر الذي فيه <code>&lt;DIR&gt;</code> هو dossier، والسطر الذي فيه رقم هو fichier.`;
+    r.ba=['البيت كما هو','البيت كما هو: dir للنظر فقط'];return r}
+  if(c==='mkdir'){
+    if(!ar.length)return fail(E.cs,'ينقص اسم الـ dossier الجديد. مثال: <code>mkdir Voyage</code>');
+    const made=[];const b0=clone(S);
+    for(const x of ar){if(bad.test(x.replace(/^c:/i,'')))return fail(E.sx,'لا يمكن أن يحتوي الاسم على <code>&lt; &gt; : " | ? *</code>');
+      const w=walk(S,x);if(w.node)return fail('Un sous-répertoire ou un fichier '+x+' existe déjà.',`يوجد هنا شيء اسمه ${cd_(x)}. لا يمكن تكرار الاسم في المكان نفسه.`);
+      if(w.drive)return fail(E.nf,'هذا القرص غير موجود في هذا البيت.');
+      let n=at(S,w.path);if(!n.d)return fail(E.nf,'لا يمكن وضع dossier داخل fichier.');if(!safe(w.path))return fail(E.ad,NOACC);
+      for(const y of w.rest){const k={n:y,d:true,c:[],m:now()};n.c.push(k);sort(n);n=k}made.push([...w.path,...w.rest])}
+    r.ev.ok=true;r.ev.made=made;r.hl={k:'add',p:made[0].slice(0,-1)};
+    const q=made[0].slice(0,-1),old=at(b0,q);r.ba=[old?count(old):'غير موجود',count(at(S,q))];
+    if(ar.length>1){r.pv=`انتبه: سيُنشأ أكثر من dossier (العدد: ${ar.length}) بسبب الفراغ بين الكلمات.`;r.coach=`أنشأت عدة dossiers: ${ar.map(cd_).join('، ')}. الفراغ يفصل بين اسمين. إذا أردت اسمًا واحدًا فيه فراغ، ضعه بين علامتي تنصيص: ${cd_('mkdir "'+ar.join(' ')+'"')}`}
+    else{const n=made[0][made[0].length-1];r.pv=`سيُنشأ dossier جديد اسمه ${iso(n)}، وأنت ستبقى في مكانك.`;r.coach=`أُنشئ ${cd_(n)} وهو فارغ. أنت ما زلت في ${cd_(here(S))}: إنشاء dossier لا يُدخلك إليه.`}
+    return r}
+  if(c==='echo'||c==='type'){
+    const g=raw.match(/^([^]*?)(>>?)([^]*)$/);
+    if(g){const z=toks(g[3]);if(!z.length)return fail(E.cs,'بعد <code>&gt;</code> اكتب اسم الـ fichier. مثال: <code>echo Bonjour &gt; note.txt</code>');
+      const name=z[0],w=walk(S,name);let txt=c==='echo'?(raw[0]==='.'?g[1].slice(1):g[1].replace(/^\s/,'')):'';
+      if(c==='type'&&!eq(g[1].trim(),'nul')){const s=walk(S,g[1].replace(/"/g,''));if(!s.node||s.node.d)return fail(E.ff,'الـ fichier المطلوب غير موجود.');txt=s.node.t}
+      if(z.length>1)txt+=z.slice(1).join(' ');
+      if(w.node&&w.node.d)return fail(E.ad,`${cd_(name)} هو dossier، ولا يمكن الكتابة فيه. اختر اسم fichier مثل <code>note.txt</code>`);
+      if(!w.node&&(w.rest.length>1||w.drive))return fail(E.nf,`${cd_(w.rest[0])} غير موجود. أنشئه أولًا بالأمر <code>mkdir</code>.`);
+      const fn=w.node?w.node.n:w.rest[0];if(!w.node&&bad.test(fn))return fail(E.sx,'في هذا الاسم رمز ممنوع.');
+      const pp=w.node?w.path.slice(0,-1):w.path,par=at(S,pp);if(!par.d)return fail(E.nf,'هذا الـ chemin يمرّ عبر fichier.');if(!safe(pp))return fail(E.ad,NOACC);
+      const before=count(par),app=g[2]==='>>';txt=txt.trim();
+      if(w.node){w.node.t=app&&w.node.t?w.node.t+'\n'+txt:txt;w.node.m=now();w.node.s=w.node.t.length+2}
+      else{par.c.push({n:fn,t:txt,s:txt?txt.length+3:0,m:now()});sort(par)}
+      r.ev={c:'write',ok:true,p:[...pp,fn],app,txt};r.hl={k:'add',p:pp};r.ba=[before,count(par)];
+      if(w.node&&!app){r.pv=`${iso(fn)} موجود: سيُمسح نصه القديم ويحلّ الجديد مكانه.`;r.coach=`${cd_(fn)} كان موجودًا، فضاع نصه القديم وحلّ الجديد مكانه. للإضافة دون مسح استعمل <code>&gt;&gt;</code>`}
+      else if(w.node){r.pv=`سيُضاف النص في آخر ${iso(fn)}.`;r.coach=`أُضيف سطر في آخر ${cd_(fn)}، والنص القديم بقي. تأكّد بالأمر ${cd_('type '+fn)}`}
+      else{r.pv=`سيُنشأ fichier جديد اسمه ${iso(fn)} داخل ${iso(pp[pp.length-1])}.`;r.coach=`ظهر الـ fichier ${cd_(fn)} داخل ${cd_(pp[pp.length-1])}. لم تظهر أي رسالة، وهذا يعني أن كل شيء تمام.`}
+      if(z.length>1)r.coach+=` انتبه: ${cd_(z.slice(1).join(' '))} لم يُحسب من الاسم. الاسم الذي فيه فراغ يوضع بين علامتي تنصيص.`;
+      return r}
+    if(c==='echo'){r.ev.ok=true;if(!arg&&raw[0]!=='.')r.out.push('Commande ECHO activée.');else r.out.push(raw[0]==='.'?raw.slice(1):raw.replace(/^\s/,''));r.out.push('');r.pv='سيظهر النص على الشاشة فقط، دون إنشاء fichier.';r.coach='<code>echo</code> يعيد نصك مثل الصدى. أضف <code>&gt; note.txt</code> في الآخر لحفظه في fichier.';return r}
+    if(!arg)return fail(E.cs,'ينقص اسم الـ fichier. مثال: <code>type lettre.txt</code>');
+    const w=walk(S,arg.replace(/"/g,''));
+    if(!w.node)return fail(E.ff,`لا يوجد هنا ${cd_(arg)}. اكتب الاسم كاملًا مع آخره، مثل <code>.txt</code>`);
+    if(w.node.d)return fail(E.ad,`${cd_(w.node.n)} هو dossier وليس نصًا. لترى ما فيه اكتب: ${cd_('dir '+w.node.n)}`);
+    r.ev={c:'type',ok:true,p:w.path};r.ba=['البيت كما هو','البيت كما هو: type للقراءة فقط'];
+    if(/\.(jpg|exe)$/i.test(w.node.n)){r.out.push('ÿØÿà►JFIF ☺☺ ...');r.pv='هذا ليس نصًا، فستظهر رموز غير مفهومة.';r.coach='هذا ليس نصًا، لذلك ظهرت رموز غير مفهومة. <code>type</code> مناسب للـ fichiers من نوع <code>.txt</code>'}
+    else{r.out.push(...w.node.t.split('\n'));r.pv=`ستقرأ ما هو مكتوب في ${iso(w.node.n)}.`;r.coach=`هذا هو النص المكتوب داخل ${cd_(w.node.n)}.`}
+    r.out.push('');return r}
+  if(c==='del'){
+    if(!ar.length)return fail(E.cs,'ينقص اسم الـ fichier. مثال: <code>del note.txt</code>');
+    const kill=[];
+    for(const x of ar){if(/[*?]/.test(x)){const[a1,b1]=splitW(x),w=walk(S,a1||'.');if(!w.node||!w.node.d)return fail(E.nf,'هذا الـ chemin غير موجود.');if(!safe(w.path))return fail(E.ad,NOACC);
+        if(/^\*(\.\*)?$/.test(b1)&&!sw.includes('/q')){S.ask={k:'da',path:w.path,pat:b1,q:full(w.path)+BS+b1+', Êtes-vous sûr (O/N) ? '};r.out.push(S.ask.q);r.pv='سيطلب منك التأكيد قبل حذف الكل.';r.coach='النجمة <code>*</code> تعني «الكل»، لذلك يطلب التأكيد: <code>O</code> نعم، <code>N</code> لا.';return r}
+        const y=wild(b1),l=w.node.c.filter(k=>!k.d&&y.test(k.n));if(!l.length)return fail('Impossible de trouver '+full([...w.path,b1]),'لا يوجد fichier مطابق.');l.forEach(k=>kill.push([...w.path,k.n]));continue}
+      const w=walk(S,x);
+      if(!w.node)return fail('Impossible de trouver '+full([...w.path,...w.rest]),`لا يوجد هنا fichier اسمه ${cd_(x)}. تأكّد بالأمر <code>dir</code>، ولا تنس آخر الاسم مثل <code>.txt</code>`);
+      if(!safe(w.path.slice(0,w.node.d?undefined:-1)))return fail(E.ad,NOACC);
+      if(w.node.d){S.ask={k:'da',path:w.path,pat:'*',q:full(w.path)+BS+'*, Êtes-vous sûr (O/N) ? '};r.out.push(S.ask.q);r.pv=`${iso(w.node.n)} هو dossier: سيسألك إن كنت تريد حذف كل الـ fichiers التي فيه.`;r.coach=`${cd_(w.node.n)} هو dossier. <code>del</code> سيحذف <b>كل الـ fichiers</b> التي فيه، لا الـ dossier نفسه. إن لم تكن متأكدًا أجب <code>N</code>. لحذف dossier استعمل <code>rmdir</code>.`;return r}
+      kill.push(w.path)}
+    const pp=kill[0].slice(0,-1),par=at(S,pp),b=count(par);
+    kill.forEach(p=>{const q=at(S,p.slice(0,-1));q.c=q.c.filter(k=>k.n!==p[p.length-1])});
+    r.ev.ok=true;r.ev.killed=kill;r.hl={k:'del',p:kill[0]};r.ba=[b,count(par)];const n=kill.map(p=>p[p.length-1]).join(', ');
+    r.pv=`سيُحذف ${iso(n)} نهائيًا، دون Corbeille.`;r.coach=`حُذف ${cd_(n)}. انتبه: <code>del</code> لا يضعه في الـ Corbeille، فلا يمكن استرجاعه منها.`;return r}
+  if(c==='rmdir'){
+    if(!ar.length)return fail(E.cs,'ينقص اسم الـ dossier. مثال: <code>rmdir Essai</code>');
+    const w=walk(S,ar[0]);if(!w.node)return fail(E.ff,`لا يوجد هنا dossier اسمه ${cd_(ar[0])}. تأكّد بالأمر <code>dir</code>.`);
+    if(!w.node.d)return fail(E.nv,`${cd_(w.node.n)} هو fichier وليس dossier. لحذفه اكتب: ${cd_('del '+w.node.n)}`);
+    if(!w.path.length||!safe(w.path)||w.path.length===2)return fail(E.ad,NOACC);
+    const inside=w.path.every((x,i)=>x===S.cwd[i]);
+    const s=sw.includes('/s');
+    if(!s&&w.node.c.length){r.ev.full=true;return fail('Le répertoire n’est pas vide.',`${cd_(w.node.n)} ليس فارغًا، فيه: ${count(w.node)}. <code>rmdir</code> يحذف الـ dossier الفارغ فقط، لحمايتك. أفرغه أولًا، أو اكتب ${cd_('rmdir /s '+w.node.n)} لحذفه مع كل ما فيه.`)}
+    if(inside)return fail('Le processus ne peut pas accéder au fichier car ce fichier est utilisé par un autre processus.','أنت داخله! لا يمكنك حذف الغرفة التي أنت فيها. اصعد أولًا: <code>cd ..</code>');
+    if(s&&!sw.includes('/q')){S.ask={k:'rd',path:w.path,q:ar[0]+', Êtes-vous sûr (O/N) ? '};r.out.push(S.ask.q);r.ev.ask=true;r.pv=`سيطلب منك التأكيد قبل حذف ${iso(w.node.n)} وكل ما فيه.`;r.coach=`<code>/s</code> تعني «مع كل ما فيه» (${count(w.node)}). يطلب منك التأكيد: اكتب <code>O</code> (نعم) أو <code>N</code> (لا).`;return r}
+    const p=at(S,w.path.slice(0,-1)),b=count(p);p.c=p.c.filter(k=>k!==w.node);r.ev.ok=true;r.ev.s=s;r.hl={k:'del',p:w.path};r.ba=[b,count(p)];
+    r.pv=`سيُحذف الـ dossier ${iso(w.node.n)}.`;r.coach=`حُذف الـ dossier ${cd_(w.node.n)}.`;return r}
+  if(c==='cls'){r.clear=true;r.ev.ok=true;r.pv='ستُنظَّف الشاشة فقط.';r.coach='<code>cls</code> ينظّف الشاشة فقط، ولا يمسّ الـ fichiers.';return r}
+  if(c==='tree'){const w=walk(S,ar.join(' ')||'.');if(!w.node||!w.node.d)return fail(E.nv,'هذا الـ dossier غير موجود.');
+    r.out.push('Structure du dossier','Le numéro de série du volume est 4A1C-77E0',ar.length?full(w.path).toUpperCase():'C:.');const F=sw.includes('/f');
+    const go=(n,p)=>{sort(n);const ds=n.c.filter(x=>x.d);if(F)n.c.filter(x=>!x.d).forEach(x=>r.out.push(p+(ds.length?'│   ':'    ')+x.n));ds.forEach((x,i)=>{const l=i===ds.length-1;r.out.push(p+(l?'└───':'├───')+x.n);go(x,p+(l?'    ':'│   '))})};go(w.node,'');r.out.push('');
+    r.ev.ok=true;r.pv='سترى خريطة كل الـ dossiers التي تحتك.';r.coach='هذه هي الـ arborescence مرسومة بالخطوط، وهي نفس خريطة البيت. أضف <code>/f</code> لترى الـ fichiers أيضًا.';return r}
+  if(c==='help'){r.ev.ok=true;r.out.push('CD       Changer de dossier','DIR      Voir le contenu','MKDIR    Créer un dossier','RMDIR    Supprimer un dossier','ECHO     Écrire un texte','TYPE     Lire un fichier','DEL      Supprimer un fichier','TREE     Dessiner l’arborescence','CLS      Nettoyer l’écran','');r.pv='سترى قائمة الأوامر.';r.coach='هذه هي الأوامر التي يفهمها هذا البيت.';return r}
+  const lin={ls:'dir',pwd:'cd',clear:'cls',rm:'del',cat:'type',touch:'echo … > nom.txt'}[c],nr=near(c,CMDS);
+  if(['copy','move','ren','start','exit','title','color','ping','ipconfig'].includes(c)){r.pv='هذا الأمر حقيقي، لكنه غير موجود في هذا التدريب.';r.coach=`${cd_(c)} أمر حقيقي، لكن هنا نتدرّب على الأوامر الأساسية فقط.`;r.out.push('(commande absente de cet entraînement)','');r.cls='i';return r}
+  return fail([`'${m[1]}' n’est pas reconnu en tant que commande interne`,'ou externe, un programme exécutable ou un fichier de commandes.'],
+   lin?`${cd_(c)} أمر من نظام Linux. قد يعمل في Cmder عندك، لكن هنا نستعمل أمر Windows: ${cd_(lin)}`:nr?`لا يوجد أمر اسمه ${cd_(m[1])}. ربما تقصد ${cd_(nr)}؟`:`لا يوجد أمر اسمه ${cd_(m[1])}. أول كلمة يجب أن تكون أمرًا، مثل <code>cd</code> أو <code>dir</code>.`,'الكلمة الأولى ليست أمرًا معروفًا (بعد).');
+}
+function complete(S,line){ // touche Tab
+  const m=line.match(/^([^]*?)("?)([^\s"]*|(?<=")[^"]*)$/);if(!m||!m[1].trim()&&!/\s/.test(line))return null;
+  const[a,b]=splitW(m[3]),w=walk(S,a||'.');if(!w.node||!w.node.d)return null;
+  const only=/^\s*(cd|chdir|rd|rmdir)\b/i.test(line);sort(w.node);
+  const l=w.node.c.filter(k=>k.n.toLowerCase().startsWith(b.toLowerCase())&&(!only||k.d));
+  return l.map(k=>{const p=a+k.n;return m[1]+(/\s/.test(p)?`"${p}"`:p)});
+}
+/* ===== 2. LA MAISON EN 3D ===== */
+const $=s=>document.querySelector(s), RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const H=150,LW=196,HUE={'C:':228,Users:268,Moi:200,Desktop:28,Documents:150,Cours:172,Factures:128,Downloads:8,Pictures:325,Vacances:345,Windows:215,'Program Files':245};
+const hue=n=>HUE[n]??([...n].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)%360);
+const ICO={
+ dir:'<svg viewBox="0 0 24 24"><path d="M2 5h8l2 3h10v12H2z" fill="#f2a93b"/><path d="M2 10h20v10H2z" fill="#ffc65c"/></svg>',
+ txt:'<svg viewBox="0 0 34 38"><path d="M4 2h18l8 8v26H4z" fill="#fff" stroke="#6b6fa8" stroke-width="2"/><path d="M22 2v8h8" fill="#cfd5fb" stroke="#6b6fa8" stroke-width="2"/><path d="M9 17h16M9 23h16M9 29h10" stroke="#4b45c6" stroke-width="2.5"/></svg>',
+ jpg:'<svg viewBox="0 0 34 38"><rect x="2" y="5" width="30" height="28" rx="2" fill="#a8703a"/><rect x="5" y="8" width="24" height="22" fill="#9fdcf0"/><circle cx="23" cy="14" r="3" fill="#ffd54f"/><path d="M5 30l8-12 6 7 4-4 6 9z" fill="#2f8f6b"/></svg>',
+ exe:'<svg viewBox="0 0 34 38"><rect x="3" y="6" width="28" height="28" rx="4" fill="#7a83b8"/><circle cx="17" cy="20" r="8" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="4 2.3"/><circle cx="17" cy="20" r="3" fill="#ffb52e"/></svg>'};
+const ico=n=>n.d?ICO.dir:ICO[n.n.split('.').pop().toLowerCase()]||ICO.txt;
+const ME='<svg viewBox="0 0 52 80"><ellipse cx="26" cy="77" rx="16" ry="3" fill="#0004"/><path d="M19 60v15M32 60v15" stroke="#2a2350" stroke-width="7" stroke-linecap="round"/><path d="M13 66c0-24 4-32 13-32s13 8 13 32z" fill="#e2474b"/><path d="M26 36v30" stroke="#ffd9a0" stroke-width="2"/><circle cx="26" cy="22" r="14" fill="#f4c7a1"/><path d="M11 21C10 6 20 3 27 4c10 0 15 8 14 17-6-1-10-4-12-8-4 5-10 8-18 8z" fill="#3a2440"/><circle cx="21" cy="25" r="2" fill="#2a2350"/><circle cx="31" cy="25" r="2" fill="#2a2350"/><path d="M22 30q4 3 8 0" stroke="#2a2350" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M38 46l7 5" stroke="#e2474b" stroke-width="6" stroke-linecap="round"/><path d="M45 50v5" stroke="#2a2350" stroke-width="2"/><rect x="40" y="55" width="10" height="12" rx="3" fill="#ffd54f" stroke="#2a2350" stroke-width="1.5"/></svg>';
+let S=newS(),rooms=new Map(),els=new Map(),fels=new Map(),maxD=0,W=0;
+const world=$('#world'),stage=$('#stage'),me=document.createElement('div');me.id='me';me.innerHTML=ME;
+const K=p=>p.join(BS);
+let cam={rx:-13,ry:-17,z:1,mode:innerWidth>860?'all':'me'},lastPos=null,anim=null,timers=[];
+function layout(){
+  rooms=new Map();maxD=0;
+  const own=n=>Math.max(LW,146+n.c.filter(x=>!x.d).length*66);
+  const wid=n=>{const k=n.c.filter(x=>x.d);return n._w=Math.max(own(n),k.reduce((s,x)=>s+wid(x),0))};
+  const put=(n,p,x,w)=>{maxD=Math.max(maxD,p.length);rooms.set(K(p),{n,p,x,y:p.length*H,w});const k=n.c.filter(c=>c.d),ex=k.length?(w-k.reduce((s,c)=>s+c._w,0))/k.length:0;k.forEach(c=>{put(c,[...p,c.n],x,c._w+ex);x+=c._w+ex})};
+  W=wid(S.fs);put(S.fs,[],0,W);
+}
+function mk(cls,html=''){const e=document.createElement('div');e.className=cls;e.innerHTML=html;return e}
+function draw(first){
+  const old=S.fs;const kids=function s(n){if(n.d){sort(n);n.c.forEach(s)}};kids(old);layout();
+  const seen=new Set(),fs=new Set();
+  for(const[k,r]of rooms){let e=els.get(k);seen.add(k);
+    if(!e){const nme=r.n.n==='C:'?'C:'+BS:r.n.n;
+      e=mk('room'+(first?'':' born'),`<i class="f back"></i><i class="f side a"></i><i class="f side b"></i><i class="f floor"></i><i class="f slab"></i><i class="f vb a"></i><i class="f vb b"></i>${r.p.length?'<div class="trap"></div><div class="lad"></div>':''}<div class="lamp"></div><b class="plq">${esc(nme)}${FR[r.n.n]?`<small>${FR[r.n.n]}</small>`:''}</b>`);
+      e.dataset.k=k;e.style.setProperty('--h',hue(r.n.n));world.append(e);els.set(k,e);if(!first)setTimeout(()=>e.classList.remove('born'),1000)}
+    Object.assign(e.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:H+'px'});
+    r.n.c.filter(x=>!x.d).forEach((x,i)=>{const fk=K([...r.p,x.n]);fs.add(fk);let g=fels.get(fk);
+      if(!g){g=mk('file'+(first?'':' born'),ico(x)+`<span>${esc(x.n)}</span>`);g.dataset.f=fk;e.append(g);fels.set(fk,g);if(!first)setTimeout(()=>g.classList.remove('born'),1000)}
+      g.classList.toggle('up',i%2===1);g.style.left=118+i*66+'px'});
+  }
+  const kill=(m,s)=>{for(const[k,e]of m)if(!s.has(k)){m.delete(k);if(first)e.remove();else{e.classList.add('gone');setTimeout(()=>e.remove(),650)}}};kill(fels,fs);kill(els,seen);
+  world.querySelectorAll('.fnd').forEach(e=>e.remove());
+  for(const[,r]of rooms)if(!r.n.c.some(x=>x.d)&&r.p.length<maxD){const e=mk('fnd','<i class="p"></i><i class="q"></i><i class="r"></i>');Object.assign(e.style,{left:r.x+'px',top:r.y+H+'px',width:r.w+'px',height:(maxD-r.p.length)*H+'px'});world.append(e)}
+  let g=$('#gnd');if(!g){g=mk('');g.id='gnd';world.prepend(g);const f=mk('','<i class="t t2"></i><i class="g g1"></i><i class="g g2"></i><i class="t t1"></i><em>C: (ordinateur)</em>');f.id='roof';world.append(f);world.append(me)}
+  g.style.left=W/2+'px';g.style.top=(maxD+1)*H+4+'px';$('#roof').style.width=W+'px';
+  light(S.cwd);aTick();
+}
+function light(p){for(const[k,e]of els){const q=rooms.get(k)?.p||[];const on=k===K(p);e.classList.toggle('lit',on);e.classList.toggle('anc',!on&&q.length<p.length&&q.every((x,i)=>x===p[i]))}}
+const spot=p=>{const r=rooms.get(K(p));return[r.x+74,r.y+H-2,34]};
+const tr=q=>`translate3d(${q[0]}px,${q[1]}px,${q[2]}px)`;
+function place(from,to){
+  timers.forEach(clearTimeout);timers=[];if(anim)anim.cancel();
+  const end=spot(to);let pts=[lastPos||end],ev=[];
+  if(from&&K(from)!==K(to)&&rooms.has(K(from))){pts=[spot(from)];let c=0;while(c<from.length&&c<to.length&&from[c]===to[c])c++;
+    const L=(p,l)=>{const r=rooms.get(K(p));return[r.x+34,(l+1)*H-2,-8]};
+    for(let i=from.length;i>c;i--){pts.push(L(from.slice(0,i),i));pts.push(L(from.slice(0,i),i-1));ev.push([pts.length-1,from.slice(0,i-1)])}
+    for(let i=c+1;i<=to.length;i++){pts.push(L(to.slice(0,i),i-1));pts.push(L(to.slice(0,i),i));ev.push([pts.length-1,to.slice(0,i)])}}
+  pts.push(end);me.style.transform=tr(end);lastPos=end;
+  const ds=[0];for(let i=1;i<pts.length;i++)ds.push(ds[i-1]+Math.hypot(...pts[i].map((v,j)=>v-pts[i-1][j])));
+  const tot=ds[ds.length-1];if(tot<1||RM||!me.animate){light(to);return 0}
+  const T=Math.min(3000,Math.max(600,tot*3.2));me.classList.add('go');
+  anim=me.animate(pts.map((p,i)=>({transform:tr(p),offset:ds[i]/tot})),{duration:T});
+  ev.forEach(([i,p])=>timers.push(setTimeout(()=>light(p),T*ds[i]/tot)));
+  timers.push(setTimeout(()=>{me.classList.remove('go');light(to)},T));return T;
+}
+function camera(nt){
+  const w=stage.clientWidth,h=stage.clientHeight,r=rooms.get(K(S.cwd));if(!w||!r)return;let s,x,y;
+  if(cam.mode==='all'){const T=(maxD+1)*H;s=Math.min((w-30)/(W+110),(h-20)/(T+175));x=W/2;y=T/2-32}
+  else{s=Math.min(w/(Math.min(r.w,860)+120),h/(H*2.7),1.7);x=r.w>860?r.x+430:r.x+r.w/2;y=r.y+H*.72}
+  s*=cam.z;const k=Math.min(1.6,Math.max(1,.8/s));
+  world.style.setProperty('--k',k.toFixed(2));world.style.setProperty('--ry',cam.ry);world.classList.toggle('nt',!!nt);
+  world.style.transform=`scale3d(${s},${s},${s}) rotateX(${cam.rx}deg) rotateY(${cam.ry}deg) translate3d(${-x}px,${-y}px,0px)`;aTick();
+}
+function flash(e,c,t=1700){if(e){e.classList.add(c);setTimeout(()=>e.classList.remove(c),t)}}
+function ghost(hl){world.querySelectorAll('.ghost,.gdel').forEach(e=>e.classList.remove('ghost','gdel'));if(!hl)return;const k=K(hl.p);
+  if(hl.k==='del'&&fels.has(k))fels.get(k).classList.add('gdel');else els.get(k)?.classList.add('ghost')}
+/* plan en arbre */
+function treeHTML(Sx,base=[],o={}){
+  const go=(n,p)=>{const k=K(p),cur=k===K(Sx.cwd),cl=cur?'cur':o.new?.includes(k)?'new':o.old?.includes(k)?'old':'';const t=`${ico(n)}<span>${esc(p.length?n.n:'C:'+BS)}${cur?' (أنت هنا)':''}</span>`;
+    if(n.d)sort(n);
+    return`<li>${o.click?`<button class="r ${cl}" data-t="${esc(k)}">${t}</button>`:`<span class="r ${cl}">${t}</span>`}${n.d&&n.c.length?`<ul>${n.c.filter(x=>!o.dirs||x.d).map(x=>go(x,[...p,x.n])).join('')}</ul>`:''}</li>`};
+  return`<ul class="tree">${go(at(Sx,base),base)}</ul>`;
+}
+/* souris et doigts */
+let dg=null;
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('#tools,#info,#tview'))return;dg={x:e.clientX,y:e.clientY,rx:cam.rx,ry:cam.ry,m:false}});
+addEventListener('pointermove',e=>{if(!dg)return;const dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(!dg.m&&Math.hypot(dx,dy)<7)return;dg.m=true;stage.classList.add('drag');cam.ry=Math.max(-48,Math.min(48,dg.ry+dx*.22));cam.rx=Math.max(-42,Math.min(4,dg.rx-dy*.16));camera(true)});
+addEventListener('pointerup',()=>{if(dg?.m)stage.dataset.d='1';dg=null;stage.classList.remove('drag');setTimeout(()=>delete stage.dataset.d,30)});
+addEventListener('pointercancel',()=>{dg=null});
+stage.addEventListener('click',e=>{if(stage.dataset.d||e.target.closest('#tools,#info'))return;
+  const t=e.target.closest('[data-t]'),f=e.target.closest('[data-f]'),r=e.target.closest('[data-k]');
+  const k=t?t.dataset.t:f?f.dataset.f:r?r.dataset.k:null;if(k!==null)pick(k?k.split(BS):[])});
+/* ===== 3. CONSOLE, MISSIONS ET QUIZ ===== */
+const inp=$('#in'),scr=$('#scr'),pv=$('#pv'),coach=$('#coach'),lesson=$('#lesson');
+let prog={};try{prog=JSON.parse(localStorage.getItem('maison-cmder-ar')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('maison-cmder-ar',JSON.stringify(prog))}catch(e){}};
+let L=null,mis=null,hist=[],hi=0,hidePv=false,demoId=0,tabs=null,view=false;
+const say=(h,x='')=>{coach.innerHTML=`<div>${h}</div>${x}`;coach.scrollTop=0};
+const print=(t,c='')=>{const e=document.createElement('div');e.className=c;e.textContent=t;scr.append(e);scr.scrollTop=1e6};
+
+function refresh(){
+  $('#pt').textContent=S.ask?'':full(S.cwd);$('#pr').textContent=S.ask?'':'λ ';$('#addr').innerHTML=['C:',...S.cwd].map(x=>`<span>${esc(x)}</span>`).join('');
+  if(view)$('#tview').innerHTML=treeHTML(S,[],{click:1});
+}
+function run(line,src='typed'){
+  const from=[...S.cwd],asked=S.ask;if(!asked)print(full(S.cwd),'pt');print((asked?'':'λ ')+line,asked?'i':'');
+  const r=exec(S,line);if(r.clear)scr.textContent='';r.out.forEach(t=>print(t,r.err?'e':r.cls||''));
+  ghost();draw();const T=place(from,S.cwd);refresh();camera();
+  if(r.coach)say(r.coach,r.ba&&!r.err?`<div class="d"><span><b>قبل:</b> <i dir="auto">${esc(r.ba[0])}</i></span><span><b>بعد:</b> <i dir="auto">${esc(r.ba[1])}</i></span></div>`:'');
+  if(r.hl?.k==='see'){const k=K(r.hl.p);flash(els.get(k),'see');at(S,r.hl.p).c.forEach(c=>c.d&&flash(els.get(K([...r.hl.p,c.n])),'seen'))}
+  if(line.trim()&&src==='typed'){hist.push(line);hi=hist.length}
+  if(src!=='demo')check(r,src);return T;
+}
+function preview(){
+  const v=inp.value;if(!v.trim()&&!S.ask){pv.textContent=hidePv?'تحدٍّ: لا توجد معاينة هنا. تخيّل النتيجة ثم تأكّد.':'اكتب أمرًا، وسأخبرك هنا بما سيفعله قبل أن تضغط Entrée.';ghost();return}
+  if(hidePv){pv.textContent='تحدٍّ: لا توجد معاينة هنا. تخيّل النتيجة ثم تأكّد.';return}
+  const r=exec(clone(S),v);pv.textContent='إذا ضغطت Entrée: '+(r.pv||'…');ghost(r.err?null:r.hl);
+}
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const v=inp.value;inp.value='';demoId++;run(v);preview()});
+inp.addEventListener('input',()=>{demoId++;tabs=null;preview()});
+function tab(){
+  if(!tabs||tabs.l[tabs.i]!==inp.value){const l=complete(S,inp.value);if(!l||!l.length){pv.textContent='Tab: لا يوجد هنا اسم يبدأ بهذه الحروف.';return}tabs={l,i:-1}}
+  tabs.i=(tabs.i+1)%tabs.l.length;inp.value=tabs.l[tabs.i];preview()}
+function up(d=-1){if(!hist.length)return;hi=Math.max(0,Math.min(hist.length,hi+d));inp.value=hist[hi]||'';preview()}
+inp.addEventListener('keydown',e=>{if(e.key==='Tab'&&!e.shiftKey&&inp.value.trim()){e.preventDefault();tab()}else if(e.key==='ArrowUp'){e.preventDefault();up()}else if(e.key==='ArrowDown'){e.preventDefault();up(1)}else if(e.key==='Escape'){inp.value='';preview()}});
+scr.addEventListener('click',e=>{if(!String(getSelection()))inp.focus()});
+$('#keys').innerHTML='<button class="k" data-a="tab">Tab</button><button class="k" data-a="up">↑ السابق</button>'+['dir','cd ','cd ..','\\','"','mkdir ','echo ','> ','type ','del ','rmdir ','cls'].map(x=>`<button data-i="${esc(x)}">${esc(x)}</button>`).join('');
+$('#keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;demoId++;if(b.dataset.a==='tab')tab();else if(b.dataset.a==='up')up();else{const t=b.dataset.i;inp.value=/^[\\">]/.test(t)?inp.value+t:t;tabs=null;preview()}inp.focus()});
+function setup(st={}){demoId++;S=newS(st.cwd?P(st.cwd):HOME);(st.pre||[]).forEach(c=>exec(S,c));
+  els.forEach(e=>e.remove());fels.forEach(e=>e.remove());els.clear();fels.clear();lastPos=null;draw(true);place(null,S.cwd);scr.textContent='';inp.value='';refresh();camera();preview();$('#info').hidden=true}
+/* clic sur une pièce ou un objet */
+function pick(p){
+  const n=at(S,p);if(!n)return;const i=$('#info'),free=true;let h=`<b dir="ltr">${esc(p.length?n.n:'C:'+BS)}</b> · ${n.d?'dossier':'fichier'}<br>chemin: ${cd_(full(p))}<br>`;
+  if(n.d)h+=n.c.length?'بداخله: '+n.c.map(c=>cd_(c.n)).join(' '):'فارغ';else h+=n.t?'مكتوب فيه: <span dir="ltr">« '+esc(n.t)+' »</span>':n.n.endsWith('.jpg')?'هذه صورة.':n.s?'هذا برنامج.':'fichier فارغ';
+  if(n.d&&K(p)!==K(S.cwd)&&!free)h+='<br><i>ما الأمر الذي يوصلك إلى هنا؟ جرّب في الـ console.</i>';
+  const root=p.length<2||!safe(p),del=!root&&p.length>2;
+  const ui=x=>{i.innerHTML=h+`<div class="act">${x||(n.d&&!root?'<button data-x="d">+ dossier هنا</button><button data-x="f">+ fichier هنا</button>':'')+(del?'<button data-x="x">حذف</button>':'')}</div><button class="cl" aria-label="إغلاق">×</button>`;i.hidden=false;i.querySelector('.cl').onclick=()=>i.hidden=true;
+    i.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const k=b.dataset.x;
+      if(k==='x'){ui(`<b>حذف ${cd_(n.n)} نهائيًا؟</b><br><button data-x="yes">نعم، احذف</button><button data-x="no">لا</button>`)}
+      else if(k==='no')ui();
+      else if(k==='yes'){i.hidden=true;removeAt(p,n)}
+      else{ui(`<form dir="ltr"><input value="${k==='d'?'Nouveau':'note.txt'}" aria-label="الاسم" autocapitalize="off" spellcheck="false"><button>${k==='d'?'أنشئ dossier':'أنشئ fichier'}</button></form>`);
+        const f=i.querySelector('form');f.querySelector('input').select();f.onsubmit=e=>{e.preventDefault();const v=f.querySelector('input').value.trim();if(!v)return;const q=/\s/.test(v)?`"${v}"`:v;i.hidden=true;goTo(p);run(k==='d'?'mkdir '+q:'echo Bonjour > '+q,'click')}}})};
+  if(n.d&&K(p)!==K(S.cwd)){demoId++;goTo(p)}else check({ev:{c:'open',p}},'click');
+  ui();
+}
+const cancelAsk=()=>{if(S.ask)run('N','click')};
+const goTo=p=>{cancelAsk();if(K(p)!==K(S.cwd))run(goCmd(p),'click')};
+function removeAt(p,n){demoId++;const up=p.slice(0,-1),q=/\s/.test(n.n)?`"${n.n}"`:n.n;goTo(up);run((n.d?(n.c.length?'rmdir /s ':'rmdir '):'del ')+q,'click');if(S.ask)run('O','click')}
+const goCmd=p=>{const c=S.cwd,q=s=>/\s/.test(s)?`"${s}"`:s;if(p.length===c.length+1&&c.every((x,i)=>x===p[i]))return'cd '+q(p[p.length-1]);if(p.length===c.length-1&&p.every((x,i)=>x===c[i]))return'cd ..';return'cd '+q(full(p))};
+/* démonstration automatique */
+const wait=t=>new Promise(r=>setTimeout(r,t));
+async function demo(d){
+  document.body.dataset.tab='c';tabUI();setup(d);const id=demoId,ok=()=>id===demoId;say('شاهد فقط: انظر إلى الـ console وإلى البيت معًا.');
+  await wait(900);
+  for(const c of d.cmds){for(const x of c){if(!ok())return;inp.value+=x;preview();await wait(70)}await wait(1500);if(!ok())return;inp.value='';const T=run(c,'demo');preview();await wait(T+2300);if(!ok())return}
+  await wait(700);if(!ok())return;setup(L.pages[pg].setup);if(mis){mis.i=0;goal()}drawMis();say('انتهى المثال ورجع البيت كما كان. الآن دورك!');
+}
+/* missions */
+function mission(steps,done){mis={steps,i:0,done};goal();drawMis()}
+function drawMis(){const b=$('#mis');if(mis&&mis.i<mis.steps.length){const s=mis.steps[mis.i];b.hidden=false;b.innerHTML=`<span><b>${mis.i+1}/${mis.steps.length}</b> ${s.t}</span><button>${s.h?'مساعدة':'اكتبه لي'}</button>`;b.querySelector('button').onclick=()=>{if(s.h)say(s.h);else{inp.value=s.c;preview();inp.focus()}}}else if(mis){b.hidden=false;b.innerHTML='<span><b>✓ أحسنت!</b></span><button class="go">التالي</button>';b.querySelector('button').onclick=next}else b.hidden=true;
+  aTick();const l=$('#steps');if(!l||!mis)return;
+  l.innerHTML=mis.steps.map((s,i)=>`<li class="${i<mis.i?'ok':i===mis.i?'on':''}">${s.t}${i===mis.i&&s.h?`<div class="x"><button class="btn s" data-h>مساعدة</button><button class="btn s" data-s>الحل</button><div class="r"></div></div>`:''}</li>`).join('');
+  const s=mis.steps[mis.i],r=l.querySelector('.r');if(r){l.querySelector('[data-h]').onclick=()=>r.innerHTML=`<p>${s.h}</p>`;l.querySelector('[data-s]').onclick=()=>r.innerHTML=`<p>${cd_(s.c).replace(/\n/g,'</code><br><code>')}</p>`}}
+function goal(){ // l'endroit où l'étape doit se faire : calculé en simulant la solution
+  const st=mis?.steps[mis.i];if(!st)return;const T=clone(S);st.c.split('\n').forEach(c=>exec(T,c));mis.to=T.cwd;mis.last=K(S.cwd)}
+function guide(r,src,met){
+  const to=mis.to,c=S.cwd,moved=mis.last!==K(c);mis.last=K(c);let h='';
+  if(met&&mis.told===mis.i)return;
+  if(met){mis.told=mis.i;h=`وصلت إلى النتيجة بالضغط. جيد! والآن جرّبها بالكتابة: ${mis.steps[mis.i].t}`}
+  else if(!to)return;
+  else if(!at(S,to))h='الـ dossier المطلوب لم يعد موجودًا. لا مشكلة: اضغط <b>↺ من جديد</b> فوق البيت.';
+  else if(!moved&&!r.err)return;
+  else if(K(c)===K(to)){if(!moved)return;h=`أنت الآن في المكان الصحيح. ${mis.steps[mis.i].t}`}
+  else{const under=c.every((x,i)=>x===to[i]);let n=0;while(n<c.length&&c[n]===to[n])n++;
+    h=under?`الهدف تحتك: <b>انزل</b> إلى ${cd_(to[c.length])}${hidePv?'':` بالأمر ${cd_('cd '+to[c.length])}`}`
+     :`الهدف في مكان آخر: <b>اصعد</b> ${fl(c.length-n)}${hidePv?'':` بالأمر ${cd_('cd '+Array(c.length-n).fill('..').join(BS))}`}${to.length>n?`، ثم انزل إلى ${cd_(to[n])}`:''}`;
+    ghost({k:'go',p:to})}
+  coach.insertAdjacentHTML('beforeend',`<div class="gd">${h}</div>`);
+}
+function check(r,src){if(!mis||mis.i>=mis.steps.length)return;const met=mis.steps[mis.i].ck(r,r.ev||{},src);if(src==='click'&&!L.free){guide(r,src,met);return}if(!met){guide(r,src);return}{mis.i++;goal();const m=mis,end=m.i>=m.steps.length;coach.insertAdjacentHTML('afterbegin',`<div><b style="color:#0c6b64">✓ ${end?'أحسنت، انتهت هذه الخطوة.':'صحيح! انتقل إلى التالي.'}</b></div>`);coach.scrollTop=0;drawMis();if(end)m.done()}}
+function mark(k){const p=prog[L.id]=prog[L.id]||{};p[k]=1;save();heads()}
+/* ===== الرسم فوق البيت والشرح والـ console ===== */
+let ann={};try{ann=JSON.parse(localStorage.getItem('maison-dessins')||'{}')}catch(e){}
+let aTool=null,aCol='#e2474b',aHide=false,undo=[],aRaf=0,aEnd=0,cur=null;
+const SVN='http://www.w3.org/2000/svg',aKey=()=>L.id+'/'+pg,aList=()=>ann[aKey()]||(ann[aKey()]=[]);
+const aSave=()=>{for(const k in ann)if(!ann[k].length&&k!==aKey())delete ann[k];try{localStorage.setItem('maison-dessins',JSON.stringify(ann))}catch(e){}};
+const aSnap=()=>{undo.push([aKey(),JSON.stringify(aList())]);if(undo.length>40)undo.shift()};
+const mkL=z=>{const e=document.createElement('div');e.className='al';e.dataset.z=z;e.innerHTML=`<svg xmlns="${SVN}"></svg>`;bindA(e);return e};
+const aS=mkL('s'),aL=mkL('l'),aC=mkL('c'),LY={s:aS,l:aL,c:aC};stage.append(aS);$('#con').append(aC);
+const kids=()=>[...lesson.children].filter(e=>e!==aL);
+/* كل ملاحظة مربوطة بغرفة (في البيت) أو بفقرة (في الشرح)، فتتحرك معها */
+function aRect(z,a){
+  if(z==='s'){const e=els.get(a);if(!e)return null;const r=e.getBoundingClientRect(),o=stage.getBoundingClientRect();return[r.left-o.left,r.top-o.top,r.width||1,r.height||1]}
+  if(z==='c')return[0,0,$('#con').clientWidth||1,$('#con').clientHeight||1];
+  const e=kids()[a];return e?[0,e.offsetTop,lesson.clientWidth,1]:null}
+function anchor(z,x,y){
+  if(z==='c')return 0;
+  if(z==='l'){const k=kids();let b=0;k.forEach((e,i)=>{if(e.offsetTop<=y)b=i});return b}
+  let best=null,d=1e9;for(const k of els.keys()){const[l,t,w,h]=aRect('s',k),q=Math.hypot(Math.max(l-x,0,x-l-w),Math.max(t-y,0,y-t-h));if(q<d){d=q;best=k}}return best}
+function aRender(){
+  if(!L)return;if(aL.parentNode!==lesson)lesson.append(aL);
+  for(const z in LY)LY[z].firstChild.textContent='';
+  aList().forEach(n=>LY[n.z].firstChild.append(pathEl(n)));
+  document.body.classList.toggle('ann-off',aHide);document.body.dataset.at=aTool||'';aTick()}
+function pathEl(n){const p=document.createElementNS(SVN,'path');p.setAttribute('d','M'+n.p.map(q=>q.join(' ')).join('L'));p.setAttribute('stroke',n.c);p.setAttribute('class',n.t);p.dataset.id=n.id;return p}
+function aPlace(){
+  aL.style.height='0';aL.style.height=lesson.scrollHeight+'px';
+  aList().forEach(n=>{const e=LY[n.z].querySelector(`[data-id="${n.id}"]`);if(!e)return;const r=aRect(n.z,n.a);e.style.display=r?'':'none';if(r)e.setAttribute('transform',`translate(${r[0]} ${r[1]}) scale(${r[2]} ${r[3]})`)})}
+function aTick(){aEnd=performance.now()+1300;if(aRaf||!L)return;const f=()=>{aPlace();aRaf=performance.now()<aEnd&&aList().length?requestAnimationFrame(f):0};aRaf=requestAnimationFrame(f)}
+function bindA(y){const z=y.dataset.z,pos=v=>{const r=y.getBoundingClientRect();return[v.clientX-r.left,v.clientY-r.top]};
+  const rub=v=>{const p=document.elementsFromPoint(v.clientX,v.clientY).find(e=>e.tagName==='path'&&e.closest('.al'));if(!p)return;if(!cur.s){aSnap();cur.s=1}ann[aKey()]=aList().filter(n=>n.id!==p.dataset.id);p.remove();aSave()};
+  y.addEventListener('pointerdown',v=>{if(!aTool)return;v.stopPropagation();if(v.button)return;const[X,Y]=pos(v);
+    v.preventDefault();y.setPointerCapture(v.pointerId);if(aTool==='e'){cur={e:1};rub(v);return}
+    const a=anchor(z,X,Y),r=aRect(z,a),n={id:'a'+Date.now().toString(36)+(Math.random()*999|0),z,a,t:aTool,c:aCol,p:[]};cur={n,r,x:X,y:Y};addP(X,Y);addP(X+.6,Y);cur.el=pathEl(n);y.firstChild.append(cur.el);cur.el.setAttribute('transform',`translate(${r[0]} ${r[1]}) scale(${r[2]} ${r[3]})`)});
+  const addP=(X,Y)=>{const r=cur.r;cur.n.p.push([+((X-r[0])/r[2]).toFixed(4),+((Y-r[1])/r[3]).toFixed(z==='l'?1:4)])};
+  y.addEventListener('pointermove',v=>{if(!cur)return;if(cur.e)return rub(v);if(!cur.n)return;const[X,Y]=pos(v);if(Math.hypot(X-cur.x,Y-cur.y)<2.5)return;cur.x=X;cur.y=Y;addP(X,Y);cur.el.setAttribute('d','M'+cur.n.p.map(q=>q.join(' ')).join('L'))});
+  y.addEventListener('pointerup',v=>{const c=cur;cur=null;if(!c||c.e)return;if(c.n){aSnap();aList().push(c.n);aSave();aRender();return}});
+  y.addEventListener('pointercancel',()=>{if(cur?.el)cur.el.remove();cur=null});
+  y.addEventListener('click',v=>{if(aTool)v.stopPropagation()})}
+/* شريط الأدوات */
+const AT=[['','✋','أتصفّح'],['p','✏️','قلم'],['h','🖍','تلوين'],['e','🧽','ممحاة']];
+const bar=document.createElement('div');bar.id='abar';bar.hidden=true;document.body.append(bar);
+bar.innerHTML=`<div>${AT.map(([k,i,t])=>`<button data-tool="${k}"><i>${i}</i>${t}</button>`).join('')}</div><div>${[['#e2474b','أحمر'],['#f2b600','أصفر'],['#2f7de1','أزرق'],['#1d9a6c','أخضر']].map(([c,t])=>`<button class="col" data-col="${c}" style="--c:${c}" aria-label="${t}"></button>`).join('')}<button data-do="undo" aria-label="تراجع">↶</button><button data-do="hide"></button><button data-do="clear" aria-label="مسح كل الرسم">🗑</button><button data-do="close" aria-label="إغلاق">✕</button></div>`;
+function setTool(t){aTool=t||null;if(t)aHide=false;document.body.dataset.at=aTool||'';document.body.classList.toggle('ann-off',aHide);
+  bar.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===(aTool||'')));bar.querySelectorAll('[data-col]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.col===aCol));bar.querySelector('[data-do=hide]').textContent=aHide?'إظهار':'إخفاء'}
+const aBtn=$('#ab');aBtn.onclick=()=>{bar.hidden=!bar.hidden;document.documentElement.style.setProperty('--hh',$('header').offsetHeight+'px');aBtn.setAttribute('aria-pressed',!bar.hidden);setTool(bar.hidden?'':'p')};
+bar.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.do;
+  if('tool'in b.dataset)setTool(b.dataset.tool);
+  else if(b.dataset.col){aCol=b.dataset.col;setTool(aTool||'')}
+  else if(k==='undo'){const u=undo.pop();if(u){ann[u[0]]=JSON.parse(u[1]);aSave();aRender()}}
+  else if(k==='hide'){aHide=!aHide;const h=aHide;setTool(h?'':aTool);}
+  else if(k==='clear'){if(aList().length){aSnap();ann[aKey()]=[];aSave();aRender()}}
+  else if(k==='close')aBtn.onclick();});
+new ResizeObserver(()=>{if(L)aTick()}).observe(lesson);lesson.addEventListener('toggle',()=>aTick(),true);
+setTool('');
+/* ===== التدريب ===== */
+const LV=['الأساس','أتنقّل','أنشئ','أحذف','وحدي'];
+const M='C:\\Users\\Moi',D=M+'\\Documents';
+const cm=c=>`<span class="cmd">${esc(c)}</span>`,row=(a,b)=>`<div><code>${esc(a)}</code><span>${b}</span></div>`;
+/* خطوة موجّهة (الأمر ظاهر) ، أو خطوة وحدك (مع مساعدة) */
+const g=(t,c,ck)=>({t:`${t} اكتب: ${cd_(c)}`,c,ck}), u=(t,h,c,ck)=>({t,h,c,ck});
+const okc=(n,arg)=>(r,e)=>e.c===n&&e.ok&&(!arg||arg(e));
+const SL='<div class="tip"><p>لكتابة <kbd>\\</kbd> على clavier فرنسي: اضغط <kbd>AltGr</kbd> مع <kbd>8</kbd>.</p></div>';
+const LS=[
+{id:1,lv:0,t:'البيت',free:1,pages:[
+ {h:'جهازك مثل بيت',b:`<div class="leg">${ICO.dir}<span><b>dossier</b> = غرفة. تدخل إليها، وقد تكون فيها غرف أخرى.</span>${ICO.txt}<span><b>fichier</b> = شيء داخل الغرفة: نص، صورة…</span></div><p>الشخصية بالمعطف الأحمر هي <b>أنت</b>. والغرفة <b>المضاءة</b> هي المكان الذي أنت فيه الآن.</p><p>يمكنك الذهاب إلى أي غرفة. وإذا ابتعدت عن الهدف، أدلّك على الطريق.</p>`,steps:[u('اضغط على الغرفة <b>Documents</b>.','هي الغرفة الخضراء تحت Moi. استعمل + للتكبير.','cd Documents',()=>isIn(S,D))]},
+ {h:'الـ arborescence',b:`<p>الـ <b>arborescence</b> هي خريطة البيت: أي dossier موجود داخل أي dossier.</p><p class="big">القاعدة سهلة: <b>ما بداخل الـ dossier يكون تحته مباشرة.</b></p><p>في الأعلى يوجد <code>C:\\</code>، وهو القرص. وكل شيء تحته.</p>`,steps:[u('انزل إلى <b>Pictures</b>.','هي تحت Moi، على اليمين.','cd Pictures',()=>isIn(S,M+'\\Pictures')),u('ثم انزل إلى <b>Vacances</b>، وهي داخل Pictures.','هي تحت Pictures مباشرة.','cd Vacances',()=>isIn(S,M+'\\Pictures\\Vacances')),u('اضغط على زر <b>الخريطة</b> فوق البيت، لترى الـ arborescence كاملة.','الزر في أعلى صورة البيت.','tree',(r,e)=>e.c==='view')]},
+ {h:'الـ chemin هو العنوان',b:`<p>لكل dossier عنوان اسمه <b>chemin</b>. نقرؤه من اليسار إلى اليمين:</p><pre style="font-size:16px">C:\\Users\\Moi\\Documents</pre><div class="parts">${row('C:','أبدأ من أعلى البيت')}${row('Users','أنزل إلى Users')}${row('Moi','أنزل إلى Moi')}${row('Documents','أنزل إلى Documents. وصلت!')}</div><p>العلامة <code>\\</code> تعني: «ثم أنزل إلى…».</p><div class="warn"><p>الأسماء الحقيقية بالإنجليزية: Bureau اسمه <code>Desktop</code>، و Téléchargements اسمه <code>Downloads</code>، و Images اسمه <code>Pictures</code>.</p></div><p><b>هذا كل ما تحتاجه. الآن نطبّق!</b></p>`}]},
+{id:2,lv:1,t:'أين أنا؟',pages:[{h:'أين أنا؟ وماذا يوجد هنا؟',b:'<p><code>cd</code> وحده: يقول لك أين أنت.<br><code>dir</code>: يريك ما يوجد في الـ dossier.</p><p>العلامة <code>λ</code> تعني «اكتب هنا»، فلا تكتبها أنت.</p>',steps:[
+  g('أين أنا؟','cd',(r,e,s)=>s!=='click'&&e.c==='cd'&&!e.arg),g('أرني ما يوجد هنا.','dir',okc('dir')),g('أرني ما بداخل Pictures وأنا في مكاني.','dir Pictures',okc('dir',e=>K(e.p).endsWith('Pictures'))),
+  u('الآن وحدك: أرني ما بداخل <b>Documents</b>، وأنت في مكانك.','مثل الأمر السابق، لكن باسم آخر.','dir Documents',okc('dir',e=>K(e.p).endsWith('Documents')))]}]},
+{id:3,lv:1,t:'أنزل',pages:[{h:'أنزل إلى dossier',b:'<p><code>cd</code> ثم فراغ ثم الاسم: تدخل إلى الـ dossier الموجود تحتك مباشرة.</p>',demo:['cd Documents'],steps:[
+  g('انزل إلى Documents.','cd Documents',()=>isIn(S,D)),g('تأكّد مما يوجد هنا.','dir',okc('dir')),u('وحدك: انزل إلى <b>Cours</b>.','نفس الأمر cd، مع الاسم Cours.','cd Cours',()=>isIn(S,D+'\\Cours'))]},
+ {h:'الزر Tab يكتب عنك',b:'<p>اكتب بداية الاسم فقط، ثم اضغط <kbd>Tab</kbd>، فيكتمل الاسم وحده. وهذا يعمل في Cmder أيضًا.</p>',steps:[
+  u('اكتب <code>cd Doc</code> ثم اضغط <kbd>Tab</kbd> ثم <kbd>Entrée</kbd>.','الزر Tab على يسار الـ clavier، ويوجد أيضًا زر Tab تحت الـ console.','cd Documents',()=>isIn(S,D))]}]},
+{id:4,lv:1,t:'أصعد',pages:[{h:'أصعد إلى الغرفة التي فوقي',b:'<p><code>..</code> (نقطتان) تعني: الـ dossier الذي فوقي.</p><p><code>cd \\</code> يصعد بك إلى أعلى البيت مباشرة.</p>'+SL,setup:{cwd:D+'\\Cours'},demo:['cd ..'],steps:[
+  g('أنت في Cours. اصعد طابقًا واحدًا.','cd ..',()=>isIn(S,D)),u('وحدك: اصعد مرة أخرى.','نفس الأمر.','cd ..',()=>isIn(S,M)),g('اصعد إلى أعلى البيت.','cd \\',()=>!S.cwd.length),g('ارجع إلى مكانك بالعنوان الكامل.','cd C:\\Users\\Moi',()=>isIn(S,M))]}]},
+{id:5,lv:1,t:'أنتقل بسرعة',pages:[{h:'عدة طوابق بأمر واحد',b:'<p>اجمع الأسماء بالعلامة <code>\\</code>، ويمكنك أن تصعد ثم تنزل في الأمر نفسه.</p>'+SL,demo:['cd Documents\\Cours','cd ..\\Factures'],steps:[
+  g('انزل طابقين.','cd Documents\\Cours',()=>isIn(S,D+'\\Cours')),g('اصعد، ثم انزل إلى الغرفة المجاورة.','cd ..\\Factures',()=>isIn(S,D+'\\Factures')),
+  u('وحدك: من Factures اذهب إلى <b>Pictures</b> بأمر واحد.','اصعد مرتين ..\\.. ثم أضف Pictures. أو اكتب العنوان الكامل.','cd ..\\..\\Pictures',()=>isIn(S,M+'\\Pictures'))]}]},
+{id:6,lv:2,t:'أنشئ dossier',pages:[{h:'أنشئ dossier جديدًا',b:'<p><code>mkdir</code> ثم الاسم. ينشئ غرفة جديدة تحتك، وأنت تبقى في مكانك.</p><p>إذا لم تظهر أي رسالة، فهذا يعني أن الأمر نجح.</p>',demo:['mkdir Voyage'],steps:[
+  g('أنشئ dossier اسمه Voyage.','mkdir Voyage',()=>has(S,M+'\\Voyage')),g('ادخل إليه.','cd Voyage',()=>isIn(S,M+'\\Voyage')),u('وحدك: أنشئ هنا dossier اسمه <b>Photos</b>.','mkdir ثم الاسم.','mkdir Photos',()=>has(S,M+'\\Voyage\\Photos')),g('اسم فيه فراغ؟ ضعه بين علامتي تنصيص.','mkdir "Mes notes"',()=>has(S,M+'\\Voyage\\Mes notes'))]}]},
+{id:7,lv:2,t:'أنشئ fichier',pages:[{h:'أنشئ fichier وأقرؤه',b:'<p><code>echo</code> نص <code>&gt;</code> اسم الـ fichier: يضع النص داخل الـ fichier.</p><p><code>type</code>: يقرأ الـ fichier.</p><div class="warn"><p><code>&gt;</code> يمسح النص القديم، و<code>&gt;&gt;</code> يضيف في الآخر دون مسح.</p></div>',demo:['echo Bonjour > message.txt','type message.txt'],steps:[
+  g('أنشئ fichier فيه كلمة Bonjour.','echo Bonjour > message.txt',()=>has(S,M+'\\message.txt')),g('اقرأه.','type message.txt',okc('type',e=>K(e.p).endsWith('message.txt'))),g('أضف سطرًا ثانيًا دون مسح الأول.','echo Au revoir >> message.txt',(r,e)=>e.c==='write'&&e.app&&K(e.p).endsWith('message.txt')),
+  u('وحدك: أنشئ <b>note.txt</b> بأي نص تريد.','echo ثم النص ثم > ثم note.txt','echo Salut > note.txt',()=>has(S,M+'\\note.txt'))]}]},
+{id:8,lv:3,t:'أحذف fichier',pages:[{h:'أحذف fichier',b:'<div class="warn"><p><b>انتبه:</b> <code>del</code> يحذف نهائيًا، دون Corbeille. اكتب <code>dir</code> قبل الحذف دائمًا.</p></div>',setup:{pre:['echo a > brouillon.txt','echo b > garder.txt']},demo:['del brouillon.txt'],steps:[
+  g('انظر أولًا.','dir',okc('dir')),g('احذف brouillon.txt فقط.','del brouillon.txt',()=>!has(S,M+'\\brouillon.txt')&&has(S,M+'\\garder.txt')),u('وحدك: احذف <b>budget.txt</b> الموجود داخل Documents، وأنت في مكانك.','اكتب الـ chemin بعد del: الـ dossier ثم \\ ثم الـ fichier.','del Documents\\budget.txt',()=>!has(S,D+'\\budget.txt'))]}]},
+{id:9,lv:3,t:'أحذف dossier',pages:[{h:'أحذف dossier',b:'<p><code>rmdir</code> يحذف الـ dossier إذا كان <b>فارغًا</b>.</p><p><code>rmdir /s</code> يحذفه مع كل ما فيه، بعد أن يسألك: <code>O</code> نعم، <code>N</code> لا.</p>',setup:{pre:['mkdir Vide','mkdir Carton','echo a > Carton\\vieux.txt']},demo:['rmdir Vide'],steps:[
+  g('احذف الـ dossier الفارغ.','rmdir Vide',()=>!has(S,M+'\\Vide')),g('جرّب حذف Carton وهو غير فارغ. سيرفض، وهذا مقصود!','rmdir Carton',(r,e)=>e.full||!has(S,M+'\\Carton')),g('احذفه مع كل ما فيه.','rmdir /s Carton',(r,e)=>e.ask||!has(S,M+'\\Carton')),g('أكّد الحذف (الحرف O).','O',()=>!has(S,M+'\\Carton'))]}]},
+{id:10,lv:4,t:'تحديات',hide:1,pages:[
+ ['1. نزهة','أنت في Moi. لا أكتب لك الأمر هذه المرة.',{},[u('اذهب إلى <b>Factures</b> داخل Documents.','cd مع Documents\\Factures','cd Documents\\Factures',()=>isIn(S,D+'\\Factures')),u('ارجع إلى <b>Moi</b>.','اصعد مرتين.','cd ..\\..',()=>isIn(S,M))]],
+ ['2. الرسالة المخفية','يوجد fichier اسمه <code>secret.txt</code> مخفي مع صور العطلة.',{pre:['echo Bravo ! > Pictures\\Vacances\\secret.txt']},[u('اعثر على <b>secret.txt</b> واقرأه.','هو داخل Pictures ثم Vacances. انظر بـ dir ثم اقرأ بـ type.','cd Pictures\\Vacances\ntype secret.txt',okc('type',e=>K(e.p).endsWith('secret.txt')))]],
+ ['3. تنظيف','داخل Downloads فوضى.',{pre:['mkdir Downloads\\Vieux','echo a > Downloads\\pub.txt','echo b > Downloads\\billet.txt']},[u('احذف <b>pub.txt</b> واترك billet.txt.','ادخل إلى Downloads، ثم dir، ثم del.','cd Downloads\ndel pub.txt',()=>!has(S,M+'\\Downloads\\pub.txt')&&has(S,M+'\\Downloads\\billet.txt')),u('احذف الـ dossier الفارغ <b>Vieux</b>.','الأمر الخاص بالـ dossier هو rmdir.','rmdir Vieux',()=>!has(S,M+'\\Downloads\\Vieux')&&has(S,M+'\\Downloads\\billet.txt'))]],
+ ['4. مشروعك','من البداية إلى النهاية، وحدك.',{},[u('أنشئ dossier اسمه <b>Projet</b>.','mkdir','mkdir Projet',()=>has(S,M+'\\Projet')),u('بداخله: dossier اسمه <b>Archives</b> و fichier اسمه <b>idees.txt</b>.','ادخل إلى Projet، ثم mkdir، ثم echo مع >','cd Projet\nmkdir Archives\necho idee 1 > idees.txt',()=>has(S,M+'\\Projet\\Archives')&&has(S,M+'\\Projet\\idees.txt')),u('ارجع إلى <b>Moi</b>، وانظر إلى ما بداخل Projet من مكانك.','cd .. ثم dir مع الاسم.','cd ..\ndir Projet',(r,e)=>e.c==='dir'&&e.ok&&isIn(S,M)&&K(e.p).endsWith('Projet'))]]
+ ].map(([h,b,setup,steps])=>({h,b:`<p>${b}</p>`,setup,steps}))},
+{id:11,lv:4,t:'في Cmder عندك',free:1,pages:[
+ {h:'الآن في Cmder الحقيقي',b:`<p>افتح Cmder، واكتب هذه الأوامر بالترتيب. اضغط <kbd>Entrée</kbd> بعد كل أمر، ثم ضع علامة ✓.</p><div class="real">${[['cd /d %USERPROFILE%','اذهب إلى الـ dossier الخاص بك (مثل Moi هنا)'],['mkdir Essai','أنشئ dossier للتدريب'],['cd Essai','ادخل إليه'],['echo Bonjour > message.txt','أنشئ fichier'],['dir','انظر: يجب أن ترى message.txt'],['type message.txt','اقرأه: يجب أن ترى Bonjour'],['del message.txt','احذف الـ fichier'],['cd ..','اصعد'],['rmdir Essai','احذف الـ dossier']].map(([a,b])=>`<label><input type="checkbox"><span>${b}${cm(a)}</span></label>`).join('')}</div><div class="warn"><p>تدرّب داخل <code>Essai</code> فقط. في جهازك الحقيقي، ما تحذفه لا يعود.</p></div><p>لم تجد fichiers الخاصة بك في Documents؟ قد تكون داخل <code>OneDrive</code>. جرّب <code>cd OneDrive</code></p>`},
+ {h:'البيت لك',b:'<p>اكتب أي أمر، أو اضغط على أي غرفة: ستظهر لك أزرار لإنشاء dossier أو fichier، أو للحذف. كل dossier جديد يصير غرفة، وقد يضيف طابقًا جديدًا.</p><p>إذا ضعت، فهذه الثلاثة لا تغيّر أي شيء في جهازك: <code>cd</code> و <code>dir</code> و <code>cd ..</code></p><button class="btn s" id="rz">أعد البيت كما كان</button>',fn:()=>{$('#rz').onclick=()=>setup()}}]}
+];
+const HOW=[['أين أنا؟','cd'],['أرى ما يوجد هنا','dir'],['أنزل إلى dossier','cd Documents'],['أصعد','cd ..'],['أصعد إلى أعلى البيت','cd \\'],['أنشئ dossier','mkdir Voyage'],['أنشئ fichier','echo Bonjour > note.txt'],['أقرأ fichier','type note.txt'],['أحذف fichier','del note.txt'],['أحذف dossier فارغًا','rmdir Voyage'],['أحذف dossier مع ما فيه','rmdir /s Voyage'],['أنظّف الشاشة','cls']];
+/* ===== التنقّل ===== */
+let pg=0;
+const isDone=l=>prog[l.id]&&Object.keys(prog[l.id]).length>=l.pages.length;
+function heads(){
+  $('#lv').innerHTML=LV.map((t,i)=>{const l=LS.filter(x=>x.lv===i),n=l.filter(isDone).length;return`<button data-l="${i}" aria-current="${L.lv===i}"><b>${i+1}. ${t}</b><i style="width:${n/l.length*100}%"></i></button>`}).join('');
+  $('#lv').querySelectorAll('button').forEach(b=>b.onclick=()=>open_(LS.find(x=>x.lv===+b.dataset.l)));
+  const h=lesson.querySelector('.lsn');if(h){h.outerHTML=lsn();bindL()}}
+const lsn=()=>`<nav class="lsn">${LS.filter(x=>x.lv===L.lv).map(x=>`<button data-o="${x.id}" class="${isDone(x)?'ok':''}" aria-current="${x===L}">${x.t}</button>`).join('')}</nav>`;
+const bindL=()=>lesson.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>open_(LS.find(x=>x.id===+b.dataset.o)));
+function open_(l,p=0){L=l;pg=Math.min(p,l.pages.length-1);hidePv=!!l.hide;page()}
+function next(){if(pg<L.pages.length-1){pg++;page()}else{const n=LS[LS.indexOf(L)+1];if(n)open_(n)}}
+function page(){
+  const g=L.pages[pg],n=L.pages.length,ix=LS.indexOf(L),last=pg===n-1&&!LS[ix+1];mis=null;
+  prog.at=[L.id,pg];save();document.body.classList.toggle('nocon',!!L.nocon);document.body.dataset.tab=g.steps&&L.id!==1?'c':'l';
+  lesson.innerHTML=lsn()+(n>1?`<div class="pg">${L.pages.map((_,i)=>`<i class="${i<=pg?'on':''}"></i>`).join('')}</div>`:'')+`<h2>${g.h}</h2>${g.b}${g.demo?'<button class="btn s" data-demo>شاهد مثالًا أولًا</button>':''}${g.steps?'<ol class="steps" id="steps"></ol>':''}<div class="nav">${pg||ix?'<button class="btn s" data-p>رجوع</button>':'<span></span>'}${last?'':'<button class="btn" data-n>التالي</button>'}</div><details class="lex"${L.id===11?' open':''}><summary>كيف أفعل…؟ (كل الأوامر)</summary><p>اضغط على سطر، فيُكتب الأمر في الـ console.</p><div class="how">${HOW.map(([a,b])=>`<button data-c="${esc(b)}"><span>${a}</span><code>${esc(b)}</code></button>`).join('')}</div></details>`;
+  heads();bindL();lesson.scrollTop=0;setup(g.setup);
+  const f=(s,fn)=>{const e=lesson.querySelector(s);if(e)e.onclick=fn};
+  f('[data-p]',()=>{if(pg){pg--;page()}else open_(LS[ix-1],99)});f('[data-n]',next);f('[data-demo]',()=>demo({...g.setup,cmds:g.demo}));
+  lesson.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{document.body.classList.remove('nocon');document.body.dataset.tab='c';tabUI();inp.value=b.dataset.c;demoId++;preview();inp.focus();camera()});
+  if(g.steps)mission(g.steps,()=>mark('p'+pg));else{drawMis();mark('p'+pg)}
+  if(g.fn)g.fn();
+  say(g.steps?(innerWidth>860||L.id===1?'اتبع الخطوة المكتوبة فوق. ويمكنك أيضًا التجوّل في أي غرفة.':`<b>${g.h}</b>${g.b}`):'اكتب أمرًا، وسأشرح لك ما حدث.');tabUI();camera();aRender();
+}
+function tabUI(){$('#tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.b===document.body.dataset.tab))}
+$('#tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.body.dataset.tab=b.dataset.b;tabUI();scr.scrollTop=1e6});
+$('#rs').onclick=()=>page();
+const bc=$('#bc'),lab=()=>bc.textContent=cam.mode==='all'?'من قريب':'البيت كله';
+bc.onclick=()=>{cam.mode=cam.mode==='all'?'me':'all';cam.z=1;lab();camera()};lab();
+$('#zi').onclick=()=>{cam.z=Math.min(3,cam.z*1.25);camera()};$('#zo').onclick=()=>{cam.z=Math.max(.5,cam.z/1.25);camera()};
+$('#bv').onclick=()=>{view=!view;$('#tview').hidden=!view;$('#bv').textContent=view?'البيت':'الخريطة';$('#bv').setAttribute('aria-pressed',view);refresh();if(view)check({ev:{c:'view'}},'click')};
+new ResizeObserver(()=>camera(true)).observe(stage);
+{const a=prog.at||[1,0];open_(LS.find(x=>x.id===a[0])||LS[0],a[1])}
+</script></body></html>
